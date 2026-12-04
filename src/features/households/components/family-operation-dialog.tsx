@@ -6,7 +6,7 @@ import { Input } from '@components/ui/input';
 import { Label } from '@components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@components/ui/dialog';
 import type { Family, MemberDraft } from '../household-repository';
-import { MemberRowsEditor } from './member-rows-editor';
+import { MemberRowsEditor, initialMemberRows } from './member-rows-editor';
 
 export type FamilyOperation = 'add-family' | 'add-member' | 'move' | 'split' | 'merge' | 'archive';
 export interface FamilyOperationValues { address: string; members: MemberDraft[]; sourceId: string; targetId: string }
@@ -21,7 +21,7 @@ export function FamilyOperationDialog({ operation, families, selectedIds, saving
   const [sourceId, setSourceId] = useState(selectedSource?.id ?? families[0]?.id ?? '');
   const [targetId, setTargetId] = useState(operation === 'add-member' ? selectedSource?.id ?? families.at(-1)?.id ?? '' : '');
   const [address, setAddress] = useState('');
-  const [rows, setRows] = useState<MemberDraft[]>([{ name: '', dharmaName: '' }]);
+  const [rows, setRows] = useState<MemberDraft[]>(initialMemberRows);
   const namedRows = rows.filter((row) => row.name.trim());
   const hasOrphanDharmaName = rows.some((row) => row.dharmaName.trim() && !row.name.trim());
   const targets = families.filter((family) => operation !== 'merge' || family.id !== sourceId);

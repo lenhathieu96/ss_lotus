@@ -72,9 +72,9 @@ describe('HouseholdWorkspace', () => {
     await user.click(screen.getByRole('button', { name: 'Thêm thành viên' }));
     const dialog = within(screen.getByRole('dialog', { name: 'Thêm thành viên' }));
     await user.type(dialog.getByLabelText('Họ và tên (dòng 1)'), 'Lê An{Enter}Tịnh Tâm{Enter}');
-    await user.type(await dialog.findByLabelText('Họ và tên (dòng 2)'), 'Lê Bình');
-    await user.click(await dialog.findByRole('button', { name: 'Thêm dòng' }));
-    await user.type(await dialog.findByLabelText('Họ và tên (dòng 3)'), 'Lê Cường');
+    expect(dialog.getAllByRole('textbox', { name: /^Họ và tên \(dòng/ })).toHaveLength(5);
+    await user.type(dialog.getByLabelText('Họ và tên (dòng 2)'), 'Lê Bình');
+    await user.type(dialog.getByLabelText('Họ và tên (dòng 3)'), 'Lê Cường');
     await user.click(dialog.getByRole('button', { name: 'Thêm 3 thành viên' }));
 
     const family = within(screen.getByRole('article'));

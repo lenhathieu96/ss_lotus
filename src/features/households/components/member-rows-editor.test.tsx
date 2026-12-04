@@ -24,6 +24,17 @@ describe('MemberRowsEditor', () => {
     expect(rowsValue()).toEqual([{ name: 'Lê An', dharmaName: 'Tịnh Tâm' }, { name: '', dharmaName: '' }]);
   });
 
+  it('opens a new blank row as soon as the last row is typed in', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    await user.type(screen.getByLabelText('Họ và tên (dòng 1)'), 'L');
+
+    expect(rowsValue()).toEqual([{ name: 'L', dharmaName: '' }, { name: '', dharmaName: '' }]);
+    await user.type(screen.getByLabelText('Họ và tên (dòng 2)'), 'B');
+    expect(rowsValue()).toHaveLength(3);
+  });
+
   it('fills one row per pasted line, replacing an empty current row', () => {
     render(<Harness />);
 

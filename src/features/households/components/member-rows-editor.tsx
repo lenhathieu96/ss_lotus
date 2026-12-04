@@ -13,9 +13,12 @@ interface MemberRowsEditorProps {
 
 const emptyRow = (): MemberDraft => ({ name: '', dharmaName: '' });
 
+/** Rows shown when the editor opens, so entering a whole family is the default. */
+export const initialMemberRows = (): MemberDraft[] => Array.from({ length: 5 }, emptyRow);
+
 /**
  * Bulk member entry: one row per person. Enter moves to the next field and adds a row
- * after the last one; pasting several lines (for example from a spreadsheet) fills rows.
+ * after the last one, and typing in the last row opens another; pasting several lines (for example from a spreadsheet) fills rows.
  */
 export function MemberRowsEditor({ rows, onChange }: MemberRowsEditorProps) {
   const container = useRef<HTMLDivElement>(null);
@@ -26,7 +29,10 @@ export function MemberRowsEditor({ rows, onChange }: MemberRowsEditorProps) {
     }, 0);
   }
   function update(index: number, patch: Partial<MemberDraft>) {
-    onChange(rows.map((row, rowIndex) => rowIndex === index ? { ...row, ...patch } : row));
+    const next = rows.map((row, rowIndex) => rowIndex === index ? { ...row, ...patch } : row);
+    // Typing in the last row opens another one, so there is always a blank row to continue in.
+    const last = next[next.length - 1];
+    onChange(last.name.trim() || last.dharmaName.trim() ? [...next, emptyRow()] : next);
   }
   function addRow(afterIndex = rows.length - 1) {
     const next = [...rows.slice(0, afterIndex + 1), emptyRow(), ...rows.slice(afterIndex + 1)];
