@@ -25,7 +25,7 @@
 .household-table-header { background:#f0f4ef; color:#6b776f; font-size:11px; font-weight:800; letter-spacing:.08em; }
 .household-result-row { width:100%; text-align:left; border-bottom:1px solid var(--border); text-decoration:none; color:var(--foreground); min-height:100px; }
 .household-result-row:hover { background:#f5f8f4; }
-.household-code { display:grid; place-items:center; width:48px; height:48px; color:var(--primary); font-size:14px; font-weight:800; background:var(--secondary); border-radius:12px; }
+.household-code { color:var(--primary); font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; }
 .household-code svg { width:18px; }
 .household-address-block,.household-names { display:grid; gap:5px; min-width:0; }
 .household-open-result svg { width:20px; }
