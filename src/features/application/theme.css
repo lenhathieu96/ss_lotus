@@ -74,7 +74,6 @@ body {
 .brand strong { display: block; font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; }
 .brand-seal { width: 38px; height: 38px; flex: none; filter: drop-shadow(0 2px 6px #0000004d); }
 .auth-seal { width: 64px; height: 64px; margin: 0 auto; }
-.sidebar-collapse-toggle { color: #9fb8aa; }
 .sidebar-caption { display: block; color: #9fb8aa; font-size: .72rem; font-weight: 600; }
 .sidebar nav { display: grid; gap: .1rem; }
 .sidebar-group { display: grid; gap: .15rem; }
@@ -90,11 +89,6 @@ body {
 .sidebar-account-text b { display: block; overflow: hidden; color: #fff; font-size: .85rem; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar-account-text small { color: #9fb8aa; font-size: .7rem; }
 .sidebar-account .logout { min-height: 32px; margin: 0; padding: .35rem; color: #9fb8aa; }
-.sidebar.collapsed { width: 60px; padding-inline: .5rem; }
-.sidebar.collapsed .brand > div, .sidebar.collapsed .sidebar.collapsed .sidebar-top { flex-direction: column; padding-inline: 0; }
-.sidebar.collapsed .sidebar.collapsed nav a { justify-content: center; padding-inline: .5rem; }
-.sidebar.collapsed nav a.active::before { left: -.5rem; }
-.sidebar.collapsed .sidebar-account { flex-direction: column; padding: .4rem; }
 .workspace { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; overflow: hidden; }
 .workspace > main { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
 .topbar { display: flex; flex: none; align-items: center; gap: var(--field-group-gap); min-height: 64px; padding: .6rem var(--section-gap); background: #fff; border-bottom: 1px solid var(--border); }
@@ -150,7 +144,6 @@ body {
 .icon-button.danger { color: #9a403a; }
 .empty-members { padding: 1.25rem; color: var(--destructive) !important; font-style: italic; }
 .editor-footer { position: fixed; z-index: var(--layer-sticky); right: 0; bottom: 0; left: 250px; display: flex; align-items: center; justify-content: space-between; gap: var(--field-group-gap); padding: var(--space-3) var(--section-gap); background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -3px 14px #19352a0d; }
-.sidebar-collapsed .editor-footer { left: 56px; }
 .editor-footer > div { display: flex; gap: .75rem; }
 .text-button { color: #426054; background: transparent; }
 .schedule-form { display: grid; gap: var(--field-group-gap); }
@@ -473,12 +466,6 @@ body {
 @media (max-width: 768px) {
   .sidebar { position: fixed; z-index: var(--layer-drawer); inset: 0 auto 0 0; width: 250px; transform: translateX(-100%); transition: transform .2s ease-out; }
   .sidebar.open { transform: translateX(0); }
-  .sidebar.collapsed { width: 250px; padding-inline: .75rem; }
-  .sidebar.collapsed .brand > div, .sidebar.collapsed   .sidebar.collapsed .sidebar-group-label { display: block; }
-  .sidebar.collapsed .sidebar-top { flex-direction: row; padding-inline: .5rem; }
-  .sidebar.collapsed .sidebar-account { flex-direction: row; }
-  .sidebar.collapsed nav a { justify-content: flex-start; padding-inline: .7rem; }
-  .sidebar-collapse-toggle { display: none; }
   .menu-button { display: inline-flex; }
   .topbar { padding: .6rem 1rem; }
   .pagoda-switcher select { min-width: 140px; }

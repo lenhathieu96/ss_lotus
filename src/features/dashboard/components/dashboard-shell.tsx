@@ -18,7 +18,6 @@ import {
 
 export function DashboardShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [libraryAdmin, setLibraryAdmin] = useState(false);
   const dashboardAccess = useDashboardAccess();
   const pagodaAccess = useOptionalPagodaAccess();
@@ -83,16 +82,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const accountCaption = dashboardAccess?.isLibraryAdmin ? 'Quản trị nền tảng' : 'Quản trị chùa';
 
   return (
-    <div className={sidebarCollapsed ? 'app-shell sidebar-collapsed' : 'app-shell'}>
+    <div className="app-shell">
       <a className="skip-link" href="#main-content">Đến nội dung chính</a>
       <DashboardSidebar
         groups={groups}
         pathname={pathname}
         open={menuOpen}
-        collapsed={sidebarCollapsed}
         username={dashboardAccess?.username}
         accountCaption={accountCaption}
-        onToggleCollapsed={() => setSidebarCollapsed((collapsed) => !collapsed)}
         onNavigate={() => setMenuOpen(false)}
         onSignOut={() => void signOut()}
       />

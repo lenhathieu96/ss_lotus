@@ -49,17 +49,6 @@ describe('DashboardShell', () => {
     expect(mocks.refresh).toHaveBeenCalledOnce();
   });
 
-  it('collapses and expands the desktop navigation', async () => {
-    const user = userEvent.setup();
-    render(<DashboardShell><p>Dashboard content</p></DashboardShell>);
-
-    await user.click(screen.getByRole('button', { name: 'Thu gọn điều hướng' }));
-    expect(screen.getByRole('button', { name: 'Mở rộng điều hướng' })).toBeVisible();
-
-    await user.click(screen.getByRole('button', { name: 'Mở rộng điều hướng' }));
-    expect(screen.getByRole('button', { name: 'Thu gọn điều hướng' })).toBeVisible();
-  });
-
   it('shows the active pagoda in the page header without a switcher for a single pagoda', () => {
     render(<DashboardShell><p>Dashboard content</p></DashboardShell>);
     const header = within(screen.getByRole('banner'));

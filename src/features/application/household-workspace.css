@@ -74,7 +74,6 @@
 .household-detail-page .member-row { min-height:82px; gap:10px; padding:12px; }
 .household-detail-page .member-row strong { font-size:15px; }
 .household-detail-page .member-row small { font-size:12px; }
-.sidebar-collapsed .page.household-detail-page { padding-bottom:230px; }
 .wellbeing-dialog[data-slot=dialog-content] [data-slot=dialog-header] { padding:var(--dialog-padding); border-bottom:1px solid var(--border); }
 .wellbeing-dialog-body { padding:var(--dialog-padding); }
 .wellbeing-dialog-body > h3 { font-size:20px; margin:8px 0; }

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ComponentType } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, Flame, Heart, LogOut, Settings } from 'lucide-react';
+import { BookOpen, Flame, Heart, LogOut, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@components/ui/button';
 import { LotusSeal } from '@components/brand/lotus-seal';
@@ -24,35 +24,30 @@ type SidebarProps = Readonly<{
   groups: NavigationGroup[];
   pathname: string;
   open: boolean;
-  collapsed: boolean;
   username?: string;
   accountCaption?: string;
-  onToggleCollapsed: () => void;
   onNavigate: () => void;
   onSignOut: () => void;
 }>;
 
 export function DashboardSidebar({
-  groups, pathname, open, collapsed, username, accountCaption,
-  onToggleCollapsed, onNavigate, onSignOut,
+  groups, pathname, open, username, accountCaption,
+  onNavigate, onSignOut,
 }: SidebarProps) {
-  const className = `sidebar${open ? ' open' : ''}${collapsed ? ' collapsed' : ''}`;
+  const className = `sidebar${open ? ' open' : ''}`;
   const initial = (username ?? '?').charAt(0).toUpperCase();
 
   return (
     <aside className={className} aria-label="Điều hướng chính">
       <div className="sidebar-top">
         <div className="brand"><LotusSeal className="brand-seal" /><div><strong>SS Lotus</strong><small className="sidebar-caption">Quản trị chùa</small></div></div>
-        <Button className="sidebar-collapse-toggle" variant="ghost" size="icon-sm" type="button" aria-label={collapsed ? 'Mở rộng điều hướng' : 'Thu gọn điều hướng'} onClick={onToggleCollapsed}>
-          {collapsed ? <ChevronRight aria-hidden="true" /> : <ChevronLeft aria-hidden="true" />}
-        </Button>
       </div>
       <nav>
         {groups.map((group) => (
           <div className="sidebar-group" key={group.label}>
             <p className="sidebar-group-label">{group.label}</p>
             {group.items.map(({ to, label, icon: Icon }) => (
-              <Link key={to} href={to} aria-label={label} title={collapsed ? label : undefined} className={isCurrentRoute(pathname, to) ? 'active' : ''} aria-current={isCurrentRoute(pathname, to) ? 'page' : undefined} onClick={onNavigate}>
+              <Link key={to} href={to} aria-label={label} className={isCurrentRoute(pathname, to) ? 'active' : ''} aria-current={isCurrentRoute(pathname, to) ? 'page' : undefined} onClick={onNavigate}>
                 <Icon aria-hidden="true" /><span>{label}</span>
               </Link>
             ))}
