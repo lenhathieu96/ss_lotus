@@ -29,6 +29,10 @@ Use the semantic token role rather than a new literal where it applies: `--field
 
 The brand mark is the "Tử kim" lotus seal (`src/components/brand/lotus-seal.tsx`): cream disc, deep-green and gold rings, green leaves, aubergine petals and a gold-lit core. Use `LotusSeal` for brand placements (sidebar, login, public header) and `public/icon.svg` (declared in the root layout metadata) for the favicon. `LotusIcon` is the one-colour outline for watermarks. The seal's aubergine and gold values are artwork, not UI tokens: do not use plum in buttons, badges or text. Next to the "SS Lotus" wordmark the seal is `aria-hidden`; pass `title` only where it is the sole brand text.
 
+## No left-border accents
+
+Never mark a card, header, list item or navigation entry with a left border or a left accent bar (including `::before` bars and nested-list guide lines). Show emphasis with background, spacing, type weight, an icon or a pill instead.
+
 ## Component use
 
 All buttons come from the shared `Button` primitive and use the default control height (`--control-height`, 44px). Do not enlarge a button with feature CSS; search fields on Cầu An and Hương linh use the same 44px height so they align with the search button. Only compact in-table actions use `size="sm"`.
@@ -62,7 +66,7 @@ Screens below a list use a `Breadcrumb` (`src/components/layout/breadcrumb.tsx`)
 
 The landing page is the Cầu An household search; there is no overview page (`/overview` redirects to `/households`). Pages start directly with search or settings content. Pages do not repeat a visible title or eyebrow: the header bar names the pagoda and the sidebar names the section. `PageHeader` (`src/components/layout/page-header.tsx`) renders a visually hidden `h1` for assistive technology plus right-aligned page actions. Do not add a large introductory hero. Place create/import/management actions beside the relevant content. Detail pages retain the household or document identity and its useful metadata.
 
-The application sidebar is a flat deep-green column with the lotus seal, grouped navigation (Nghi lễ: Cầu An, Hương linh; Chung: Cài đặt, Thư viện) with a cream bar on the current item, and the signed-in account with sign-out at the bottom. The page header bar at the top shows the active pagoda (initial mark, name, "Chùa đang quản trị") and, only for accounts with more than one pagoda, the Đổi chùa switcher on the right; on mobile it also holds the menu button. It is available on all non-login screens. The sidebar has a fixed width and no collapse toggle. At 768px and below it becomes a menu drawer opened from the header, with the bottom navigation bar alongside.
+The application sidebar is a flat deep-green column with the lotus seal, grouped navigation (Nghi lễ: Cầu An, Hương linh; Chung: Cài đặt, Thư viện) with a lighter background and a gold icon on the current item, and the signed-in account with sign-out at the bottom. The page header bar at the top shows the active pagoda (initial mark, name, "Chùa đang quản trị") and, only for accounts with more than one pagoda, the Đổi chùa switcher on the right; on mobile it also holds the menu button. It is available on all non-login screens. The sidebar has a fixed width and no collapse toggle. At 768px and below it becomes a menu drawer opened from the header, with the bottom navigation bar alongside.
 
 ## Library browsing
 

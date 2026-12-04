@@ -58,7 +58,7 @@
 .household-detail-page .household-detail-header h1 { font-size:23px; }
 .household-detail-page .household-detail-families { grid-template-columns:1fr; gap:16px; align-items:start; }
 .household-detail-page .family-card { border:1px solid #d4dfd4; border-radius:14px; background:white; }
-.household-detail-page .family-card header { display:block; border-left:0; padding:20px 22px 12px; background:#f8faf6; }
+.household-detail-page .family-card header { display:block; padding:20px 22px 12px; background:#f8faf6; }
 .household-detail-page .family-card header p { color:#886236; letter-spacing:.14em; }
 .household-detail-page .family-card h3 { font-size:18px; margin-top:8px; }
 .household-detail-page .member-row { min-height:82px; gap:10px; padding:12px; }
