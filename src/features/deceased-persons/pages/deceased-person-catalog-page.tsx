@@ -76,7 +76,7 @@ export function DeceasedPersonCatalogPage() {
   const results = state.people.filter((person) => matchesFilter(person) && searchDeceasedPerson(person, query));
 
   return <section className="page catalog-page">
-    <PageHeader eyebrow="Nghi lễ" title="Hương linh" actions={<><Button type="button" variant="catalog" onClick={() => setImportOpen(true)}>Nhập CSV</Button><Button ref={createTriggerRef} type="button" onClick={(event) => { event.currentTarget.focus(); setCreateOpen(true); }}>Thêm hương linh</Button></>} />
+    <PageHeader title="Hương linh" actions={<><Button type="button" variant="catalog" onClick={() => setImportOpen(true)}>Nhập CSV</Button><Button ref={createTriggerRef} type="button" onClick={(event) => { event.currentTarget.focus(); setCreateOpen(true); }}>Thêm hương linh</Button></>} />
     {loadError && <p role="alert" className="notice">{loadError}</p>}
     <Label className="catalog-search catalog-search-wide"><span className="visually-hidden">Tìm theo mã, họ tên hoặc pháp danh</span><Input type="search" aria-label="Tìm theo mã, họ tên hoặc pháp danh" placeholder="Tìm theo mã số, họ tên hoặc pháp danh" value={query} onChange={(event) => setQuery(event.target.value)} /></Label>
     <div className="catalog-filters" role="group" aria-label="Lọc hương linh">{filters.map(({ id, label }) => <button key={id} type="button" className="catalog-filter" aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}<span>{filterCounts[id]}</span></button>)}</div>

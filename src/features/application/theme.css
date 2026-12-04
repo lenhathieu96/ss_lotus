@@ -107,10 +107,9 @@ body {
 .bottom-nav { display: none; }
 
 .page { max-width: 1200px; margin: 0 auto; padding: var(--space-2) var(--page-padding) var(--page-padding); }
-.page-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--field-group-gap); margin: 0 0 var(--space-5); }
-.page-header-eyebrow { margin: 0 0 .15rem; color: var(--muted-foreground); font-size: .78rem; font-weight: 700; }
-.page-header-title { margin: 0; color: var(--deep-green); font-size: clamp(1.5rem, 3vw, 1.9rem); font-weight: 800; letter-spacing: -.02em; }
-.page-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--action-gap); }
+.page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--field-group-gap); margin: 0 0 var(--space-4); }
+.page-header:not(:has(.page-header-actions)) { margin: 0; }
+.page-header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--action-gap); }
 .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--field-group-gap); }
 .page h1 { margin: .25rem 0; font-size: clamp(1.75rem, 4vw, 2.5rem); }
 .eyebrow { color: var(--gold) !important; font-size: .75rem; font-weight: 800; letter-spacing: .1em; }

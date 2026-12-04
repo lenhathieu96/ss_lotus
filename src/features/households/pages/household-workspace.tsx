@@ -111,7 +111,7 @@ export function HouseholdWorkspace() {
   }
 
   return <section className="page household-page">
-    {creating ? <h1 className="sr-only">Cầu An</h1> : <PageHeader eyebrow="Nghi lễ" title="Cầu An" actions={<><span className="season-pill"><CalendarDays aria-hidden="true" />Mùng 1 – 15 tháng Giêng</span><Button type="button" onClick={() => setCreating(true)}><Plus aria-hidden="true" />{household ? 'Tiếp tục bản nháp' : 'Thêm hộ'}</Button></>} />}
+    {creating ? <h1 className="sr-only">Cầu An</h1> : <PageHeader title="Cầu An" actions={<><span className="season-pill"><CalendarDays aria-hidden="true" />Mùng 1 – 15 tháng Giêng</span><Button type="button" onClick={() => setCreating(true)}><Plus aria-hidden="true" />{household ? 'Tiếp tục bản nháp' : 'Thêm hộ'}</Button></>} />}
     {creating ? <Button type="button" variant="ghost" className="household-back-to-search" onClick={() => setCreating(false)}><ArrowLeft aria-hidden="true" /> Quay lại tra cứu</Button> : <>
       <section className="household-search-panel" aria-label="Tìm hộ gia đình">
         <form role="search" onSubmit={(event) => void findHouseholds(event)}>
