@@ -22,7 +22,7 @@ vi.mock('@features/auth/auth-repository', () => ({ authRepository: {
   signOut: mocks.signOut,
 } }));
 vi.mock('@features/library/library-repository', () => ({ isLibraryAdmin: mocks.isLibraryAdmin }));
-vi.mock('@features/pagodas/pagoda-access-context', () => ({ usePagodaAccess: () => ({ activePagoda: { name: 'Chùa Từ Ân' } }) }));
+vi.mock('@features/pagodas/pagoda-access-context', () => ({ useOptionalPagodaAccess: () => ({ activePagoda: { name: 'Chùa Từ Ân' } }) }));
 vi.mock('@features/auth/components/dashboard-access-context', () => ({ useDashboardAccess: () => ({ userId: 'admin-1', username: 'admin', isLibraryAdmin: false }) }));
 
 describe('DashboardShell', () => {
@@ -59,10 +59,23 @@ describe('DashboardShell', () => {
   it('shows the currently managed pagoda name without the lunar-year subtitle', () => {
     render(<DashboardShell><p>Dashboard content</p></DashboardShell>);
 
-    expect(screen.getByText('Chùa Từ Ân')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'admin' })).toBeVisible();
+    const primaryNavigation = within(screen.getByLabelText('Điều hướng chính'));
+
+    expect(primaryNavigation.getByText('Chùa Từ Ân')).toBeVisible();
+    expect(primaryNavigation.getByText('admin')).toBeVisible();
+    expect(primaryNavigation.getByText('Quản trị chùa', { selector: '.sidebar-account-text small' })).toBeVisible();
     expect(screen.queryByText(/Năm lễ âm lịch/)).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Chùa đang quản trị')).not.toBeInTheDocument();
+  });
+
+  it('groups navigation into ritual and general sections and marks the current page', () => {
+    render(<DashboardShell><p>Dashboard content</p></DashboardShell>);
+    const primaryNavigation = within(screen.getByLabelText('Điều hướng chính'));
+
+    expect(primaryNavigation.getByText('Nghi lễ')).toBeVisible();
+    expect(primaryNavigation.getByText('Chung')).toBeVisible();
+    expect(primaryNavigation.getByRole('link', { name: 'Cầu An' })).toHaveAttribute('aria-current', 'page');
+    expect(primaryNavigation.getByRole('link', { name: 'Hương linh' })).not.toHaveAttribute('aria-current');
   });
 
   it('keeps the primary sections available in the public library shell', () => {

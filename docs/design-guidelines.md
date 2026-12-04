@@ -27,7 +27,7 @@ Use the semantic token role rather than a new literal where it applies: `--field
 
 ## Logo
 
-The brand mark is the "Tử kim" lotus seal (`src/components/brand/lotus-seal.tsx`): cream disc, deep-green and gold rings, green leaves, aubergine petals and a gold-lit core. Use `LotusSeal` for brand placements (sidebar, login, public header) and `src/app/icon.svg` for the favicon. `LotusIcon` is the one-colour outline for watermarks. The seal's aubergine and gold values are artwork, not UI tokens: do not use plum in buttons, badges or text. Next to the "SS Lotus" wordmark the seal is `aria-hidden`; pass `title` only where it is the sole brand text.
+The brand mark is the "Tử kim" lotus seal (`src/components/brand/lotus-seal.tsx`): cream disc, deep-green and gold rings, green leaves, aubergine petals and a gold-lit core. Use `LotusSeal` for brand placements (sidebar, login, public header) and `public/icon.svg` (declared in the root layout metadata) for the favicon. `LotusIcon` is the one-colour outline for watermarks. The seal's aubergine and gold values are artwork, not UI tokens: do not use plum in buttons, badges or text. Next to the "SS Lotus" wordmark the seal is `aria-hidden`; pass `title` only where it is the sole brand text.
 
 ## Component use
 
@@ -56,9 +56,9 @@ Preserve the existing 768px shell breakpoint and 780px catalog/workflow breakpoi
 
 ## Application navigation
 
-The landing page is the Cầu An household search; there is no overview page (`/overview` redirects to `/households`). Pages start directly with search or settings content. Keep the page heading accessible with `sr-only` instead of adding a large introductory hero. Place create/import/management actions beside the relevant content. Detail pages retain the household or document identity and its useful metadata.
+The landing page is the Cầu An household search; there is no overview page (`/overview` redirects to `/households`). Pages start directly with search or settings content. Every page starts with a visible `PageHeader` (`src/components/layout/page-header.tsx`): optional eyebrow, an `h1`, and right-aligned actions. Do not add a large introductory hero. Place create/import/management actions beside the relevant content. Detail pages retain the household or document identity and its useful metadata.
 
-The application sidebar is available on all non-login screens. It may collapse to an icon rail on desktop and must retain descriptive accessible names and tooltips for each navigation item. At 768px and below, the sidebar remains a menu drawer with the existing mobile navigation; do not force a collapsed rail onto small screens.
+The application sidebar is a flat deep-green column with the lotus seal, the active pagoda card, grouped navigation (Nghi lễ: Cầu An, Hương linh; Chung: Cài đặt, Thư viện) with a cream bar on the current item, and the signed-in account with sign-out at the bottom. Pagoda switching is not shown in the shell. It is available on all non-login screens. It may collapse to an icon rail on desktop and must retain descriptive accessible names and tooltips for each navigation item. At 768px and below, the sidebar remains a menu drawer with the existing mobile navigation; do not force a collapsed rail onto small screens.
 
 ## Library browsing
 

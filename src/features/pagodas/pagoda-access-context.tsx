@@ -177,3 +177,8 @@ export function usePagodaAccess(): PagodaAccessContextValue {
   if (!context) throw new Error('PagodaAccessProvider phải bọc màn hình quản trị.');
   return context;
 }
+
+/** For shared layouts that also render outside a pagoda (the public library). */
+export function useOptionalPagodaAccess(): PagodaAccessContextValue | null {
+  return useContext(PagodaAccessContext);
+}
