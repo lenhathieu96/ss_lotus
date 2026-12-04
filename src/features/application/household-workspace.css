@@ -147,5 +147,5 @@
 .member-rows-footer { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:4px; }
 .member-rows-footer small { color:var(--muted-foreground); font-size:12px; }
 @media(max-width:600px) { .member-rows-head { display:none; } .member-row-fields { grid-template-columns:24px minmax(0,1fr) var(--control-height); } .member-row-fields [data-field="dharma"] { grid-column:2; grid-row:2; } .member-row-fields > button { grid-column:3; grid-row:1 / span 2; } }
-.family-operation-fields { flex:1 1 auto; min-height:0; }
-.family-operation-form [data-slot=dialog-footer] { flex:none; margin:0; }
+.family-operation-fields { flex:1 1 auto; min-height:0; contain:paint; }
+.family-operation-form [data-slot=dialog-footer] { flex:none; margin:0; background:#f8faf9; }

@@ -11,10 +11,12 @@ interface MemberRowsEditorProps {
   onChange: (rows: MemberDraft[]) => void;
 }
 
+const MIN_ROWS = 5;
 const emptyRow = (): MemberDraft => ({ name: '', dharmaName: '' });
+const isBlank = (row: MemberDraft) => !row.name.trim() && !row.dharmaName.trim();
 
 /** Rows shown when the editor opens, so entering a whole family is the default. */
-export const initialMemberRows = (): MemberDraft[] => Array.from({ length: 5 }, emptyRow);
+export const initialMemberRows = (): MemberDraft[] => Array.from({ length: MIN_ROWS }, emptyRow);
 
 /**
  * Bulk member entry: one row per person. Enter moves to the next field and adds a row
@@ -62,7 +64,10 @@ export function MemberRowsEditor({ rows, onChange }: MemberRowsEditorProps) {
     const replaceCurrent = !current.name.trim() && !current.dharmaName.trim();
     const before = rows.slice(0, replaceCurrent ? index : index + 1);
     const after = rows.slice(index + 1);
-    onChange([...before, ...pasted, ...after]);
+    const composed = [...before, ...pasted, ...after];
+    // Pasting into blank rows should not leave a long tail of extra blank rows behind.
+    while (composed.length > MIN_ROWS && isBlank(composed[composed.length - 1]) && isBlank(composed[composed.length - 2])) composed.pop();
+    onChange(composed);
     focusField(before.length + pasted.length - 1, 'dharma');
   }
 

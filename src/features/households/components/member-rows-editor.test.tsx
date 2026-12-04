@@ -47,6 +47,17 @@ describe('MemberRowsEditor', () => {
     ]);
   });
 
+  it('does not leave extra blank rows behind when pasting into the initial blank rows', () => {
+    render(<Harness initial={Array.from({ length: 5 }, () => ({ name: '', dharmaName: '' }))} />);
+
+    fireEvent.paste(screen.getByLabelText('Họ và tên (dòng 1)'), { clipboardData: { getData: () => 'Lê An\nLê Bình\nLê Cường\nLê Dung' } });
+
+    const rows = rowsValue();
+    expect(rows).toHaveLength(5);
+    expect(rows.slice(0, 4).map((row) => row.name)).toEqual(['Lê An', 'Lê Bình', 'Lê Cường', 'Lê Dung']);
+    expect(rows[4]).toEqual({ name: '', dharmaName: '' });
+  });
+
   it('keeps a single pasted line as normal text entry', () => {
     render(<Harness />);
 
