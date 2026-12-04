@@ -25,6 +25,7 @@ export function HouseholdWorkspace() {
   const [state, dispatch] = useReducer(householdReducer, undefined, createDraftHousehold);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [operation, setOperation] = useState<'add-family' | 'add-member' | null>(null);
+  const [memberFamilyId, setMemberFamilyId] = useState<string | undefined>(undefined);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -144,12 +145,12 @@ export function HouseholdWorkspace() {
     {creating && <>
     {error && <p className="notice" role="alert">{error}</p>}
     <div className="household-create-layout"><div>
-    <div className="household-create-actions"><Button type="button" onClick={() => setOperation('add-family')}><Plus aria-hidden="true" /> Thêm gia đình</Button><Button type="button" variant="secondary" disabled={!household?.families.length} onClick={() => setOperation('add-member')}><Plus aria-hidden="true" /> Thêm thành viên</Button></div>
-    {!household ? <section className="empty-panel"><Search aria-hidden="true" /><h2>Thêm hộ gia đình mới</h2><p>Thêm gia đình đầu tiên, sau đó bổ sung thành viên để lưu hồ sơ.</p><Button type="button" onClick={() => setOperation('add-family')}><Plus aria-hidden="true" /> Thêm gia đình đầu tiên</Button></section> : <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}><SortableContext items={household.families.flatMap((family) => family.members.map((member) => member.id))} strategy={verticalListSortingStrategy}><div className="family-grid">{household.families.map((family) => <FamilyCard key={family.id} family={family} />)}</div></SortableContext></DndContext>}
+    <div className="household-create-actions"><Button type="button" onClick={() => setOperation('add-family')}><Plus aria-hidden="true" /> Thêm gia đình</Button></div>
+    {!household ? <section className="empty-panel"><Search aria-hidden="true" /><h2>Thêm hộ gia đình mới</h2><p>Thêm gia đình đầu tiên, sau đó bổ sung thành viên để lưu hồ sơ.</p><Button type="button" onClick={() => setOperation('add-family')}><Plus aria-hidden="true" /> Thêm gia đình đầu tiên</Button></section> : <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}><SortableContext items={household.families.flatMap((family) => family.members.map((member) => member.id))} strategy={verticalListSortingStrategy}><div className="family-grid">{household.families.map((family) => <FamilyCard key={family.id} family={family} onAddMember={() => { setMemberFamilyId(family.id); setOperation('add-member'); }} />)}</div></SortableContext></DndContext>}
     </div></div>
     {household && <footer className="editor-footer"><Button type="button" variant="ghost" className="text-button" onClick={() => setConfirmDiscard(true)}><X aria-hidden="true" /> Đóng và bỏ bản nháp</Button><span>{state.canSave ? 'Sẵn sàng lưu thay đổi' : 'Mỗi gia đình cần có ít nhất một thành viên.'}</span><div><Button type="button" disabled={!state.canSave || saving} onClick={() => void save()}><Save aria-hidden="true" /> {saving ? 'Đang lưu…' : 'Lưu thay đổi'}</Button><Button type="button" disabled={!state.canPrint} variant="secondary"><Printer aria-hidden="true" /> In A5</Button></div></footer>}
     </>}
-    {operation && <FamilyOperationDialog operation={operation} families={household?.families ?? []} selectedIds={[]} saving={saving} onClose={() => setOperation(null)} onSubmit={applyOperation} />}
+    {operation && <FamilyOperationDialog operation={operation} families={household?.families ?? []} selectedIds={[]} targetFamilyId={operation === 'add-member' ? memberFamilyId : undefined} saving={saving} onClose={() => setOperation(null)} onSubmit={applyOperation} />}
     <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Bỏ bản nháp</AlertDialogTitle><AlertDialogDescription>Các thay đổi chưa lưu sẽ bị mất. Bạn có muốn tiếp tục?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Ở lại</AlertDialogCancel><AlertDialogAction onClick={() => { dispatch({ type: 'cleared' }); setConfirmDiscard(false); setCreating(false); setError(null); }}>Bỏ bản nháp</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </section>;
 }

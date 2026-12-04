@@ -134,4 +134,18 @@ describe('HouseholdDetailWorkspace', () => {
     expect(path.getByRole('link', { name: 'Cầu An' })).toHaveAttribute('href', '/households');
     expect(path.getByText('Hộ #12')).toHaveAttribute('aria-current', 'page');
   });
+
+  it('adds members from the button on a family card, with that family preselected', async () => {
+    render(<HouseholdDetailWorkspace householdId="household-1" />);
+    await screen.findByRole('heading', { name: 'Chủ hộ: Thành Viên A' });
+    expect(within(screen.getByRole('region', { name: 'Hồ sơ hộ gia đình' })).queryByRole('button', { name: /Thêm thành viên/ })).not.toBeInTheDocument();
+
+    fireEvent.click(within(screen.getByRole('article', { name: 'Địa chỉ A' })).getByRole('button', { name: /Thêm thành viên/ }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Thêm thành viên' }));
+    expect(dialog.getByLabelText('Gia đình nhận thành viên')).toHaveDisplayValue(/^Địa chỉ A/i);
+    fireEvent.change(dialog.getByLabelText('Họ và tên (dòng 1)'), { target: { value: 'Thành Viên C' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Xác nhận' }));
+
+    expect(within(screen.getByRole('article', { name: 'Địa chỉ A' })).getByText('Thành Viên C')).toBeVisible();
+  });
 });

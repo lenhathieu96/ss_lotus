@@ -13,13 +13,13 @@ export interface FamilyOperationValues { address: string; members: MemberDraft[]
 const titles: Record<FamilyOperation, string> = { 'add-family': 'Thêm gia đình', 'add-member': 'Thêm thành viên', move: 'Chuyển thành viên', split: 'Tách gia đình', merge: 'Gộp gia đình', archive: 'Lưu trữ thành viên' };
 
 /** Collect only the fields needed by the operation chosen in the floating dock. */
-export function FamilyOperationDialog({ operation, families, selectedIds, saving, onClose, onSubmit }: {
-  operation: FamilyOperation; families: Family[]; selectedIds: string[]; saving: boolean;
+export function FamilyOperationDialog({ operation, families, selectedIds, targetFamilyId, saving, onClose, onSubmit }: {
+  operation: FamilyOperation; families: Family[]; selectedIds: string[]; targetFamilyId?: string; saving: boolean;
   onClose: () => void; onSubmit: (values: FamilyOperationValues) => void;
 }) {
   const selectedSource = families.find((family) => family.members.some((member) => selectedIds.includes(member.id)));
   const [sourceId, setSourceId] = useState(selectedSource?.id ?? families[0]?.id ?? '');
-  const [targetId, setTargetId] = useState(operation === 'add-member' ? selectedSource?.id ?? families.at(-1)?.id ?? '' : '');
+  const [targetId, setTargetId] = useState(operation === 'add-member' ? targetFamilyId ?? selectedSource?.id ?? families.at(-1)?.id ?? '' : '');
   const [address, setAddress] = useState('');
   const [rows, setRows] = useState<MemberDraft[]>(initialMemberRows);
   const namedRows = rows.filter((row) => row.name.trim());
