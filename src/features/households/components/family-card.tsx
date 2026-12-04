@@ -24,7 +24,7 @@ function SortableMember({ member, selected, head, disabled, onSelect }: {
   return <li ref={setNodeRef} className={`member-row${selected ? ' is-selected' : ''}`} style={{ transform: CSS.Transform.toString(transform), transition }}>
     <Button className="drag-handle" variant="ghost" size="icon-sm" type="button" disabled={disabled} aria-label={`Di chuyển ${toDisplayName(member.fullName)}`} {...attributes} {...listeners}><GripVertical aria-hidden="true" /></Button>
     {onSelect && <input type="checkbox" className="member-select" checked={selected} disabled={disabled} onChange={onSelect} aria-label={`Chọn ${toDisplayName(member.fullName)}`} />}
-    <div className="member-info"><strong>{toDisplayName(member.fullName)}{head && <span className="member-head-badge">Chủ hộ</span>}</strong><div className="member-details"><span>Pháp danh: {member.dharmaName || 'Chưa có'}</span><span>Năm sinh: {member.yearOfBirth ?? 'Chưa có'}</span></div></div>
+    <div className="member-info"><strong>{toDisplayName(member.fullName)}{head && <span className="member-head-badge">Chủ hộ</span>}</strong><div className="member-details"><span>Pháp danh: {member.dharmaName || 'Chưa có'}</span></div></div>
   </li>;
 }
 

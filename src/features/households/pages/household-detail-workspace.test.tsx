@@ -43,7 +43,7 @@ describe('HouseholdDetailWorkspace', () => {
     render(<HouseholdDetailWorkspace householdId="household-1" />);
     await screen.findByRole('heading', { name: 'Chủ hộ: Thành Viên A' });
     expect(screen.getByText('Pháp danh: Chưa có')).toBeVisible();
-    expect(screen.getByText('Năm sinh: 1980')).toBeVisible();
+    expect(screen.queryByText(/Năm sinh/)).not.toBeInTheDocument();
     expect(screen.queryByRole('toolbar', { name: 'Thao tác với thành viên đã chọn' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Chọn Thành Viên A' }));
     const split = screen.getByRole('button', { name: 'Tách' });
