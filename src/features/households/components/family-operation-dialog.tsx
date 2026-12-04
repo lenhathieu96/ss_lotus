@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@components/ui/button';
 import { Input } from '@components/ui/input';
 import { Label } from '@components/ui/label';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@components/ui/dialog';
 import type { Family, MemberDraft } from '../household-repository';
 import { MemberRowsEditor, initialMemberRows } from './member-rows-editor';
 
@@ -31,8 +31,8 @@ export function FamilyOperationDialog({ operation, families, selectedIds, saving
     : operation === 'merge' ? Boolean(sourceId && targetId && sourceId !== targetId)
     : operation === 'move' ? selectedIds.length > 0 && Boolean(targetId) && families.some((family) => family.id !== targetId && family.members.some((member) => selectedIds.includes(member.id)))
     : selectedIds.length > 0;
-  return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}><DialogContent className="family-operation-dialog" showCloseButton={!saving}>
-    <DialogHeader><DialogTitle>{titles[operation]}</DialogTitle><DialogDescription>{operation === 'split' ? 'Tách đúng một thành viên sang gia đình mới. Gia đình nguồn cần còn ít nhất một người.' : operation === 'archive' ? `Lưu trữ ${selectedIds.length} thành viên đã chọn. Thay đổi chỉ có hiệu lực sau khi lưu hồ sơ.` : 'Thay đổi được giữ trong bản nháp cho đến khi lưu hồ sơ.'}</DialogDescription></DialogHeader>
+  return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}><DialogContent className="family-operation-dialog" showCloseButton={!saving} aria-describedby={undefined}>
+    <DialogHeader><DialogTitle>{titles[operation]}</DialogTitle></DialogHeader>
     <form className="family-operation-form" onSubmit={(event) => { event.preventDefault(); if (canSubmit && !saving) onSubmit({ address, members: namedRows, sourceId, targetId }); }}>
       <fieldset disabled={saving} className="family-operation-fields">
         {(operation === 'add-family' || operation === 'split') && <Label>Địa chỉ gia đình mới<Input required value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Ví dụ: 12 Lê Lợi" /></Label>}

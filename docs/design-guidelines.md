@@ -54,6 +54,8 @@ Household detail uses compact family cards with member selection, dharma names, 
 
 ## Accessibility
 
+Dialogs and sheets show a title and their fields only: no explanatory description line under the title. Keep a line only when it is data (for example the current booking) or a safeguard the user must read (destructive confirmations, upload size and retry guidance). Dialogs without a description pass `aria-describedby={undefined}`.
+
 Use primitive-provided semantics and keyboard handling rather than rebuilding overlays manually. Provide a visible `Label` or an accessible name for each field and action. Keep lifecycle safeguards when saving: destructive/cancel actions must not close a pending form, and focus should return to the opening action after a sheet or dialog closes.
 
 ## Responsive behavior

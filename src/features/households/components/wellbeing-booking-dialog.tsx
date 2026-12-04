@@ -44,8 +44,8 @@ export function WellbeingBookingDialog({ booking, onClose, onSubmit }: Wellbeing
     finally { setSaving(false); }
   }
 
-  return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}><DialogContent className="wellbeing-dialog" showCloseButton={!saving}>
-    <DialogHeader><DialogTitle>{booking ? 'Đổi lịch Cầu An' : 'Đặt lịch Cầu An'}</DialogTitle><p>{booking ? `Lịch hiện tại: ${ceremonyPeriodLabels[booking.period]} · ${booking.solarDate}` : 'Mỗi hộ được đặt một lịch trong mùa gần nhất.'}</p></DialogHeader>
+  return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}><DialogContent className="wellbeing-dialog" showCloseButton={!saving} aria-describedby={undefined}>
+    <DialogHeader><DialogTitle>{booking ? 'Đổi lịch Cầu An' : 'Đặt lịch Cầu An'}</DialogTitle>{booking && <p>{`Lịch hiện tại: ${ceremonyPeriodLabels[booking.period]} · ${booking.solarDate}`}</p>}</DialogHeader>
     <section className="wellbeing-dialog-body" aria-busy={loading}>
       {loading && <p role="status">Đang tải 15 ngày Cầu An…</p>}
       {!loading && <><h3>1. Chọn ngày âm lịch</h3><p>Từ mùng 1 đến 15 tháng Giêng</p><div className="wellbeing-days" aria-label="Ngày tháng Giêng">{groupedSlots.map(([day, daySlots]) => {
