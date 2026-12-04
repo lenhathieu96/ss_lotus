@@ -2,7 +2,7 @@
 
 import { DndContext, DragEndEvent, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { FormEvent, useReducer, useRef, useState } from 'react';
+import { FormEvent, useEffect, useReducer, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, CalendarDays, Plus, Printer, Save, Search, X } from 'lucide-react';
 import { FamilyCard } from '../components/family-card';
@@ -17,6 +17,9 @@ import { Breadcrumb } from '@components/layout/breadcrumb';
 import { PageHeader } from '@components/layout/page-header';
 import { toDisplayName } from '@lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui/select';
+
+// Wait for a pause in typing before querying; each search is a database round trip.
+const SEARCH_DEBOUNCE_MS = 350;
 
 function nextMemberId() { return `member-${crypto.randomUUID()}`; }
 
@@ -36,6 +39,7 @@ export function HouseholdWorkspace() {
   const [searchError, setSearchError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const searchRequestId = useRef(0);
+  const lastSearchedQuery = useRef('');
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const household = state.household;
 
@@ -69,33 +73,51 @@ export function HouseholdWorkspace() {
       setSaving(false);
     }
   }
-  async function findHouseholds(event: FormEvent) {
-    event.preventDefault();
-    if (!searchQuery.trim() || searching) return;
+  async function runSearch(rawQuery: string) {
+    const query = rawQuery.trim();
+    if (!query) return;
+    lastSearchedQuery.current = query;
     const requestId = searchRequestId.current + 1;
-    const query = searchQuery.trim();
     searchRequestId.current = requestId;
     setSearching(true);
     setSearchError(null);
     setHasSearched(true);
-    setSearchResults([]);
     try {
       const results = await searchHouseholds(query);
       if (requestId === searchRequestId.current) setSearchResults(results);
     } catch (searchError) {
-      if (requestId === searchRequestId.current) setSearchError(searchError instanceof Error ? searchError.message : 'Không thể tìm hộ gia đình.');
+      if (requestId === searchRequestId.current) {
+        setSearchResults([]);
+        setSearchError(searchError instanceof Error ? searchError.message : 'Không thể tìm hộ gia đình.');
+      }
     } finally {
       if (requestId === searchRequestId.current) setSearching(false);
     }
   }
+  function findHouseholds(event: FormEvent) {
+    event.preventDefault();
+    void runSearch(searchQuery);
+  }
   function updateSearchQuery(query: string) {
-    searchRequestId.current += 1;
     setSearchQuery(query);
+    if (query.trim()) return;
+    searchRequestId.current += 1;
+    lastSearchedQuery.current = '';
     setSearchResults([]);
     setSearchError(null);
     setHasSearched(false);
     setSearching(false);
   }
+  // Search while typing; earlier results stay visible until the newer ones arrive.
+  useEffect(() => {
+    const query = searchQuery.trim();
+    if (!query) return;
+    const timer = window.setTimeout(() => {
+      // A manual search may have run for this text while the timer was waiting.
+      if (query !== lastSearchedQuery.current) void runSearch(query);
+    }, SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
   function onDragEnd(event: DragEndEvent) {
     if (!household || !event.over || event.active.id === event.over.id) return;
     const source = household.families.find((family) => family.members.some((member) => member.id === event.active.id));
@@ -115,7 +137,7 @@ export function HouseholdWorkspace() {
     {creating ? <h1 className="sr-only">Cầu An</h1> : <PageHeader title="Cầu An" actions={<><span className="season-pill"><CalendarDays aria-hidden="true" />Mùng 1 – 15 tháng Giêng</span><Button type="button" onClick={() => setCreating(true)}><Plus aria-hidden="true" />{household ? 'Tiếp tục bản nháp' : 'Thêm hộ'}</Button></>} />}
     {creating ? <Breadcrumb items={[{ label: 'Cầu An', onSelect: () => setCreating(false) }, { label: 'Thêm hộ mới' }]} /> : <>
       <section className="household-search-panel" aria-label="Tìm hộ gia đình">
-        <form role="search" onSubmit={(event) => void findHouseholds(event)}>
+        <form role="search" onSubmit={findHouseholds}>
           <Label className="sr-only" htmlFor="household-query">Mã hộ, mã gia đình, họ tên, pháp danh hoặc địa chỉ</Label>
           <div className="household-search-line">
             <div className="household-input-icon"><Search aria-hidden="true" /><Input id="household-query" value={searchQuery} onChange={(event) => updateSearchQuery(event.target.value)} placeholder="Tìm theo mã hộ, họ tên, pháp danh hoặc địa chỉ…" aria-describedby="household-search-help" autoComplete="off" required />{searchQuery && <Button type="button" variant="ghost" className="household-clear-query" aria-label="Xóa từ khóa tìm kiếm" onClick={() => updateSearchQuery('')}><X aria-hidden="true" /></Button>}</div>
@@ -125,8 +147,8 @@ export function HouseholdWorkspace() {
         </form>
       </section>
       <div className="household-results-table" aria-busy={searching}>
-        {searchResults.length > 0 && !searching && !searchError && <div className="household-table-header" aria-hidden="true"><span>MÃ HỘ</span><span>ĐỊA CHỈ</span><span>CHỦ HỘ</span><span /></div>}
-        {searchError ? <div className="household-search-empty" role="alert"><h3>Không thể tìm hộ gia đình</h3><p>{searchError}</p></div> : searching ? <div className="household-search-empty"><Search aria-hidden="true" /><p>Đang tìm hồ sơ phù hợp…</p></div> : searchResults.length > 0 ? searchResults.map((result) => <button key={result.id} type="button" className="household-result-row" onClick={() => router.push(`/households/${result.id}`)}>
+        {searchResults.length > 0 && !searchError && <div className="household-table-header" aria-hidden="true"><span>MÃ HỘ</span><span>ĐỊA CHỈ</span><span>CHỦ HỘ</span><span /></div>}
+        {searchError ? <div className="household-search-empty" role="alert"><h3>Không thể tìm hộ gia đình</h3><p>{searchError}</p></div> : searching && searchResults.length === 0 ? <div className="household-search-empty"><Search aria-hidden="true" /><p>Đang tìm hồ sơ phù hợp…</p></div> : searchResults.length > 0 ? searchResults.map((result) => <button key={result.id} type="button" className="household-result-row" onClick={() => router.push(`/households/${result.id}`)}>
           <span className="household-code">#{result.businessNumber}</span>
           <span className="household-address-block"><strong>{result.addresses.join(' · ') || 'Chưa có địa chỉ'}</strong><small>{result.familyCount} gia đình · {result.memberCount} thành viên{result.legacyNumber ? ` · Mã cũ: ${result.legacyNumber}` : ''}</small></span>
           <span className="household-names"><strong>{result.headMember?.fullName ? toDisplayName(result.headMember.fullName) : 'Chưa xác định chủ hộ'}</strong>{result.headMember?.dharmaName && <small>Pháp danh: {toDisplayName(result.headMember.dharmaName)}</small>}</span>

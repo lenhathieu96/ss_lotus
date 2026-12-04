@@ -67,7 +67,7 @@ describe('HouseholdWorkspace', () => {
     expect(push).toHaveBeenCalledWith('/households/household-7');
   });
 
-  it('clears completed results when the search query changes', async () => {
+  it('clears the results when the search query is emptied', async () => {
     vi.mocked(searchHouseholds).mockResolvedValue([{ id: 'household-7', businessNumber: 7, addresses: ['12 Lê Lợi'], familyCount: 2, memberCount: 5, headMember: { id: 'member-1', fullName: 'Nguyễn An' } }]);
     const user = userEvent.setup();
     render(<HouseholdWorkspace />);
@@ -76,10 +76,45 @@ describe('HouseholdWorkspace', () => {
     await user.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
     expect(await screen.findByText('Nguyễn An')).toBeVisible();
 
-    await user.type(query, ' An');
+    await user.clear(query);
 
     expect(screen.queryByText('Nguyễn An')).not.toBeInTheDocument();
     expect(screen.getByText('Tìm hồ sơ hộ gia đình')).toBeVisible();
+  });
+
+  it('searches while typing, once per pause, and keeps earlier results until newer ones arrive', async () => {
+    const first = { id: 'household-7', businessNumber: 7, addresses: ['12 Lê Lợi'], familyCount: 1, memberCount: 2, headMember: { id: 'member-1', fullName: 'Nguyễn An' } };
+    const second = { id: 'household-9', businessNumber: 9, addresses: ['5 Trần Phú'], familyCount: 1, memberCount: 3, headMember: { id: 'member-2', fullName: 'Nguyễn Bình' } };
+    vi.mocked(searchHouseholds).mockResolvedValueOnce([first]).mockResolvedValueOnce([second]);
+    const user = userEvent.setup();
+    render(<HouseholdWorkspace />);
+    const query = screen.getByRole('textbox', { name: /Mã hộ/ });
+
+    await user.type(query, 'Nguyễn');
+    expect(searchHouseholds).not.toHaveBeenCalled();
+    expect(await screen.findByText('Nguyễn An')).toBeVisible();
+    expect(searchHouseholds).toHaveBeenCalledTimes(1);
+    expect(searchHouseholds).toHaveBeenLastCalledWith('Nguyễn');
+
+    await user.type(query, ' B');
+    expect(screen.getByText('Nguyễn An')).toBeVisible();
+    expect(await screen.findByText('Nguyễn Bình')).toBeVisible();
+    expect(screen.queryByText('Nguyễn An')).not.toBeInTheDocument();
+    expect(searchHouseholds).toHaveBeenCalledTimes(2);
+    expect(searchHouseholds).toHaveBeenLastCalledWith('Nguyễn B');
+  });
+
+  it('does not search twice when the same text is submitted manually after the live search', async () => {
+    vi.mocked(searchHouseholds).mockResolvedValue([]);
+    const user = userEvent.setup();
+    render(<HouseholdWorkspace />);
+
+    await user.type(screen.getByRole('textbox', { name: /Mã hộ/ }), 'An');
+    await user.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
+    await screen.findByText('Không tìm thấy hộ phù hợp');
+    await new Promise((resolve) => setTimeout(resolve, 600));
+
+    expect(searchHouseholds).toHaveBeenCalledTimes(1);
   });
 
   it('shows an empty result only after a completed search', async () => {
