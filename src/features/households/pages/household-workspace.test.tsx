@@ -41,31 +41,31 @@ describe('HouseholdWorkspace', () => {
   });
 
   it('shows real search results and opens the selected household', async () => {
-    vi.mocked(searchHouseholds).mockResolvedValue([{ id: 'household-7', businessNumber: 7, addresses: ['12 Lê Lợi'], familyCount: 2, memberCount: 5, headMember: { id: 'member-1', fullName: 'NGUYỄN AN', dharmaName: 'TÂM AN' } }]);
+    vi.mocked(searchHouseholds).mockResolvedValue([{ id: 'household-7', businessNumber: 7, addresses: ['12 Lê Lợi'], familyCount: 2, memberCount: 5, headMember: { id: 'member-1', fullName: 'Nguyễn An', dharmaName: 'TÂM AN' } }]);
     const user = userEvent.setup();
     render(<HouseholdWorkspace />);
     await user.type(screen.getByRole('textbox', { name: /Mã hộ/ }), 'Nguyễn');
     await user.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
 
     expect(searchHouseholds).toHaveBeenCalledWith('Nguyễn');
-    expect(await screen.findByText('NGUYỄN AN')).toBeVisible();
+    expect(await screen.findByText('Nguyễn An')).toBeVisible();
     expect(screen.getByText('2 gia đình · 5 thành viên')).toBeVisible();
     await user.click(screen.getByRole('button', { name: /Mở hộ 7/ }));
     expect(push).toHaveBeenCalledWith('/households/household-7');
   });
 
   it('clears completed results when the search query changes', async () => {
-    vi.mocked(searchHouseholds).mockResolvedValue([{ id: 'household-7', businessNumber: 7, addresses: ['12 Lê Lợi'], familyCount: 2, memberCount: 5, headMember: { id: 'member-1', fullName: 'NGUYỄN AN' } }]);
+    vi.mocked(searchHouseholds).mockResolvedValue([{ id: 'household-7', businessNumber: 7, addresses: ['12 Lê Lợi'], familyCount: 2, memberCount: 5, headMember: { id: 'member-1', fullName: 'Nguyễn An' } }]);
     const user = userEvent.setup();
     render(<HouseholdWorkspace />);
     const query = screen.getByRole('textbox', { name: /Mã hộ/ });
     await user.type(query, 'Nguyễn');
     await user.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
-    expect(await screen.findByText('NGUYỄN AN')).toBeVisible();
+    expect(await screen.findByText('Nguyễn An')).toBeVisible();
 
     await user.type(query, ' An');
 
-    expect(screen.queryByText('NGUYỄN AN')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nguyễn An')).not.toBeInTheDocument();
     expect(screen.getByText('Tìm hồ sơ hộ gia đình')).toBeVisible();
   });
 

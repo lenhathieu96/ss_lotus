@@ -3,7 +3,7 @@
 .app-shell:has(.household-page) > .workspace,.app-shell:has(.household-detail-page) > .workspace { display:flex; flex-direction:column; overflow:hidden; }
 .app-shell:has(.household-page) .topbar,.app-shell:has(.household-detail-page) .topbar { flex:none; }
 .app-shell:has(.household-page) main,.app-shell:has(.household-detail-page) main { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
-.household-page .household-search-panel { background:#edf4ef; border-color:#cddfd2; padding:var(--panel-padding); margin:0 0 var(--space-5); }
+.household-page .household-search-panel { background:transparent; border:0; box-shadow:none; padding:0; margin:0 0 var(--space-5); }
 .household-search-line { display:flex; gap:var(--field-group-gap); align-items:stretch; }
 .household-search-panel form > label { margin-bottom:var(--field-label-gap); line-height:1.5; }
 .household-page .household-search-panel form { display:block; }
@@ -26,7 +26,7 @@
 .household-table-header { background:#f0f4ef; color:#6b776f; font-size:11px; font-weight:800; letter-spacing:.08em; }
 .household-result-row { width:100%; text-align:left; border-bottom:1px solid var(--border); text-decoration:none; color:var(--foreground); min-height:100px; }
 .household-result-row:hover { background:#f5f8f4; }
-.household-code { display:flex; align-items:center; gap:8px; color:var(--primary); font-size:20px; font-weight:800; }
+.household-code { display:grid; place-items:center; width:48px; height:48px; color:var(--primary); font-size:14px; font-weight:800; background:var(--secondary); border-radius:12px; }
 .household-code svg { width:18px; }
 .household-address-block,.household-names { display:grid; gap:5px; min-width:0; }
 .household-open-result svg { width:20px; }
@@ -99,3 +99,13 @@
  .household-detail-page .household-detail-header { align-items:flex-start; flex-direction:column; padding:18px; }
  .wellbeing-dialog-body { padding:16px; }.wellbeing-days { gap:6px; }.wellbeing-day-option { min-height:64px; padding:6px; }
 }
+
+.season-pill { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; color:#7d5523; font-size:12px; font-weight:700; background:#f7efe3; border-radius:99px; }
+.season-pill svg { width:15px; height:15px; }
+.household-page .household-input-icon input { border-radius:12px; box-shadow:0 1px 2px #1d33230f; }
+.household-page .household-results-table { border-radius:14px; box-shadow:0 1px 2px #1d33230f; }
+.household-page .household-result-row { min-height:84px; padding-block:14px; }
+.household-search-empty { display:grid; justify-items:center; gap:8px; padding:40px 20px; text-align:center; }
+.household-search-empty svg { width:28px; height:28px; color:var(--gold); }
+.household-search-empty h3 { margin:0; color:var(--deep-green); font-size:15px; }
+.household-search-empty p { margin:0; max-width:380px; font-size:13px; color:var(--muted-foreground); }

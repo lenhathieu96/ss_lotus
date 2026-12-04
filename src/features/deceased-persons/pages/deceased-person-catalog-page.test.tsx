@@ -35,8 +35,8 @@ describe('DeceasedPersonCatalogPage', () => {
 
   it('loads the persisted catalog and adds a valid record through the repository', async () => {
     render(<DeceasedPersonCatalogPage />);
-    expect(screen.getByRole('heading', { name: 'Quản lý hương linh' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Tra cứu hương linh' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Hương linh' })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Tìm theo mã, họ tên hoặc pháp danh' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Mã số')).not.toBeInTheDocument();
     await screen.findByText('Chưa có hương linh phù hợp.');
     fireEvent.click(screen.getByRole('button', { name: 'Thêm hương linh' }));
@@ -50,7 +50,7 @@ describe('DeceasedPersonCatalogPage', () => {
     fireEvent.change(screen.getByLabelText('Người đăng ký'), { target: { value: 'Admin' } });
     fireEvent.click(screen.getByRole('button', { name: 'Thêm vào danh mục' }));
     await waitFor(() => expect(repository.createDeceasedPerson).toHaveBeenCalledWith(expect.objectContaining({ code: 'NS-01', dateOfDeath: { day: 10, month: 2, isLeap: false }, householdReference: '', familyReference: '' })));
-    expect(await screen.findByText('NGUYỄN VĂN AN')).toBeInTheDocument();
+    expect(await screen.findByText('Nguyễn Văn An')).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Thêm hương linh' })).not.toBeInTheDocument();
   });
 
@@ -123,7 +123,7 @@ describe('DeceasedPersonCatalogPage', () => {
   it('lets an independent Hương linh gain a household link and register Cầu siêu', async () => {
     people.push({ id: 'spirit-1', code: 'HL-01', fullName: 'HƯƠNG LINH A', dharmaName: 'TÂM AN', dateOfDeath: { day: 1, month: 2, isLeap: true }, createdBy: 'ADMIN', householdReference: '', familyReference: '', prayerHistory: [] });
     render(<DeceasedPersonCatalogPage />);
-    await screen.findByText('HƯƠNG LINH A');
+    await screen.findByText('Hương Linh A');
     expect(screen.getByText('01/02 ÂL (nhuận)')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Liên kết hộ' }));
     fireEvent.change(screen.getByLabelText('Mã hộ'), { target: { value: '12' } });

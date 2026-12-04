@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLunarMonthGrid, formatLunarDayMonth, formatSolarAsLunar, fromSolarDate, isValidLunarDayMonth, toSolarDate, toSolarDateString } from './lunar-date-domain';
+import { buildLunarMonthGrid, formatLunarDayMonth, formatSolarAsLunar, fromSolarDate, isDeathAnniversaryMonth, isValidLunarDayMonth, toSolarDate, toSolarDateString } from './lunar-date-domain';
 
 describe('Vietnamese lunar dates', () => {
   it('formats a yearless death date without inventing a lunar year', () => {
@@ -25,5 +25,16 @@ describe('Vietnamese lunar dates', () => {
     const grid = buildLunarMonthGrid(1, 2026, false);
     expect(grid.some((day) => day.lunarDate.day === 1 && day.inDisplayedMonth)).toBe(true);
     expect(grid.filter((day) => day.inDisplayedMonth).length).toBe(30);
+  });
+});
+
+describe('death anniversary month', () => {
+  it('matches the same lunar month and ignores the leap flag on either side', () => {
+    expect(isDeathAnniversaryMonth({ day: 12, month: 7, isLeap: false }, { month: 7 })).toBe(true);
+    expect(isDeathAnniversaryMonth({ day: 12, month: 7, isLeap: true }, { month: 7 })).toBe(true);
+  });
+
+  it('does not match a different lunar month', () => {
+    expect(isDeathAnniversaryMonth({ day: 12, month: 7, isLeap: false }, { month: 8 })).toBe(false);
   });
 });

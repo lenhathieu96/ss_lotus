@@ -4,7 +4,7 @@ import { DndContext, DragEndEvent, KeyboardSensor, PointerSensor, closestCenter,
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { FormEvent, useReducer, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Home, Plus, Printer, Save, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Home, Plus, Printer, Save, Search, X } from 'lucide-react';
 import { FamilyCard } from '../components/family-card';
 import { Member } from '../household-repository';
 import { createDraftHousehold, householdReducer } from '../household-repository';
@@ -13,6 +13,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Button } from '@components/ui/button';
 import { Input } from '@components/ui/input';
 import { Label } from '@components/ui/label';
+import { PageHeader } from '@components/layout/page-header';
+import { toDisplayName } from '@lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui/select';
 
 function nextMemberId() { return `member-${crypto.randomUUID()}`; }
@@ -109,30 +111,26 @@ export function HouseholdWorkspace() {
   }
 
   return <section className="page household-page">
-    <h1 className="sr-only">Cầu An</h1>
+    {creating ? <h1 className="sr-only">Cầu An</h1> : <PageHeader eyebrow="Nghi lễ" title="Cầu An" actions={<><span className="season-pill"><CalendarDays aria-hidden="true" />Mùng 1 – 15 tháng Giêng</span><Button type="button" onClick={() => setCreating(true)}><Plus aria-hidden="true" />{household ? 'Tiếp tục bản nháp' : 'Thêm hộ'}</Button></>} />}
     {creating ? <Button type="button" variant="ghost" className="household-back-to-search" onClick={() => setCreating(false)}><ArrowLeft aria-hidden="true" /> Quay lại tra cứu</Button> : <>
       <section className="household-search-panel" aria-label="Tìm hộ gia đình">
         <form role="search" onSubmit={(event) => void findHouseholds(event)}>
-          <Label htmlFor="household-query">Mã hộ, mã gia đình, họ tên, pháp danh hoặc địa chỉ</Label>
+          <Label className="sr-only" htmlFor="household-query">Mã hộ, mã gia đình, họ tên, pháp danh hoặc địa chỉ</Label>
           <div className="household-search-line">
-            <div className="household-input-icon"><Search aria-hidden="true" /><Input id="household-query" value={searchQuery} onChange={(event) => updateSearchQuery(event.target.value)} placeholder="Nhập thông tin để tìm hộ…" aria-describedby="household-search-help" autoComplete="off" required />{searchQuery && <Button type="button" variant="ghost" className="household-clear-query" aria-label="Xóa từ khóa tìm kiếm" onClick={() => updateSearchQuery('')}><X aria-hidden="true" /></Button>}</div>
+            <div className="household-input-icon"><Search aria-hidden="true" /><Input id="household-query" value={searchQuery} onChange={(event) => updateSearchQuery(event.target.value)} placeholder="Tìm theo mã hộ, họ tên, pháp danh hoặc địa chỉ…" aria-describedby="household-search-help" autoComplete="off" required />{searchQuery && <Button type="button" variant="ghost" className="household-clear-query" aria-label="Xóa từ khóa tìm kiếm" onClick={() => updateSearchQuery('')}><X aria-hidden="true" /></Button>}</div>
             <Button disabled={searching}>{searching ? 'Đang tìm…' : 'Tìm kiếm'}<ArrowRight aria-hidden="true" /></Button>
           </div>
-          <div className="household-search-hints" id="household-search-help">Nhập có dấu hoặc không dấu, rồi nhấn Enter</div>
+          <div className="household-search-hints"><span id="household-search-help">Gõ có dấu hay không dấu đều được, rồi nhấn Enter · tối đa 50 hộ mỗi lần tìm</span><span role="status" aria-live="polite">{searching ? 'Đang tìm kiếm…' : hasSearched && !searchError ? `${searchResults.length} hộ phù hợp` : ''}</span></div>
         </form>
-        <div className="household-search-create-row"><p>Chưa có hồ sơ? <span>Thêm hộ mới để bắt đầu đăng ký Cầu An.</span></p><Button type="button" variant="ghost" className="household-add-link" onClick={() => setCreating(true)}><Plus aria-hidden="true" />{household ? 'Tiếp tục bản nháp' : 'Thêm hộ'}</Button></div>
       </section>
-      <div className="household-season-note"><strong>Mùng 1 – 15 tháng Giêng âm lịch hằng năm</strong><span>3 khóa mỗi ngày · Sáng / Chiều / Tối · Tối đa 200 hộ / khóa</span></div>
-      <div className="household-list-heading"><div><h2>Hồ sơ hộ gia đình</h2><p>Chọn hộ để xem thành viên và đặt lịch Cầu An.</p></div><span role="status" aria-live="polite">{searching ? 'Đang tìm kiếm…' : hasSearched && !searchError ? `${searchResults.length} hộ gia đình` : 'Tra cứu hồ sơ'}</span></div>
       <div className="household-results-table" aria-busy={searching}>
-        <div className="household-table-header" aria-hidden="true"><span>MÃ HỘ</span><span>GIA ĐÌNH / ĐỊA CHỈ</span><span>CHỦ HỘ</span><span /></div>
+        {searchResults.length > 0 && !searching && !searchError && <div className="household-table-header" aria-hidden="true"><span>MÃ HỘ</span><span>ĐỊA CHỈ</span><span>CHỦ HỘ</span><span /></div>}
         {searchError ? <div className="household-search-empty" role="alert"><h3>Không thể tìm hộ gia đình</h3><p>{searchError}</p></div> : searching ? <div className="household-search-empty"><Search aria-hidden="true" /><p>Đang tìm hồ sơ phù hợp…</p></div> : searchResults.length > 0 ? searchResults.map((result) => <button key={result.id} type="button" className="household-result-row" onClick={() => router.push(`/households/${result.id}`)}>
-          <span className="household-code"><Home aria-hidden="true" />{result.businessNumber}</span>
+          <span className="household-code">#{result.businessNumber}</span>
           <span className="household-address-block"><strong>{result.addresses.join(' · ') || 'Chưa có địa chỉ'}</strong><small>{result.familyCount} gia đình · {result.memberCount} thành viên{result.legacyNumber ? ` · Mã cũ: ${result.legacyNumber}` : ''}</small></span>
-          <span className="household-names"><strong>{result.headMember?.fullName ?? 'Chưa xác định chủ hộ'}</strong>{result.headMember?.dharmaName && <small>Pháp danh: {result.headMember.dharmaName}</small>}</span>
+          <span className="household-names"><strong>{result.headMember?.fullName ? toDisplayName(result.headMember.fullName) : 'Chưa xác định chủ hộ'}</strong>{result.headMember?.dharmaName && <small>Pháp danh: {toDisplayName(result.headMember.dharmaName)}</small>}</span>
           <span className="household-open-result"><ArrowRight aria-hidden="true" /><span className="sr-only">Mở hộ {result.businessNumber}</span></span>
         </button>) : <div className="household-search-empty"><Search aria-hidden="true" /><h3>{hasSearched ? 'Không tìm thấy hộ phù hợp' : 'Tìm hồ sơ hộ gia đình'}</h3><p>{hasSearched ? 'Thử mã hộ, họ tên, pháp danh hoặc địa chỉ khác.' : 'Nhập thông tin ở trên để tra cứu hồ sơ hiện có.'}</p></div>}
-        <div className="household-table-footer"><span>Hiển thị tối đa 50 hộ mỗi lần tìm.</span><span>Chọn hộ để xem đầy đủ hồ sơ <ArrowRight aria-hidden="true" /></span></div>
       </div>
     </>}
     {creating && <>
