@@ -134,3 +134,6 @@
 .breadcrumb [aria-current="page"] { padding: 2px 4px; color: var(--muted-foreground); font-weight: 700; }
 .breadcrumb-separator { color: var(--muted-foreground); }
 .breadcrumb-separator svg { width: 14px; height: 14px; }
+
+.household-create-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--action-gap); margin:0 0 var(--field-group-gap); }
+.household-page .empty-panel { gap:var(--field-group-gap); }

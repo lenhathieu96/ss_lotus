@@ -18,7 +18,7 @@ export function FamilyOperationDialog({ operation, families, selectedIds, saving
 }) {
   const selectedSource = families.find((family) => family.members.some((member) => selectedIds.includes(member.id)));
   const [sourceId, setSourceId] = useState(selectedSource?.id ?? families[0]?.id ?? '');
-  const [targetId, setTargetId] = useState(operation === 'add-member' ? selectedSource?.id ?? families[0]?.id ?? '' : '');
+  const [targetId, setTargetId] = useState(operation === 'add-member' ? selectedSource?.id ?? families.at(-1)?.id ?? '' : '');
   const [address, setAddress] = useState('');
   const [name, setName] = useState('');
   const [dharmaName, setDharmaName] = useState('');

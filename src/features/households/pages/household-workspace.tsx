@@ -6,6 +6,7 @@ import { FormEvent, useEffect, useReducer, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, CalendarDays, Plus, Printer, Save, Search, X } from 'lucide-react';
 import { FamilyCard } from '../components/family-card';
+import { FamilyOperationDialog, type FamilyOperationValues } from '../components/family-operation-dialog';
 import { Member } from '../household-repository';
 import { createDraftHousehold, householdReducer } from '../household-repository';
 import { createHousehold, searchHouseholds } from '../household-repository';
@@ -16,7 +17,6 @@ import { Label } from '@components/ui/label';
 import { Breadcrumb } from '@components/layout/breadcrumb';
 import { PageHeader } from '@components/layout/page-header';
 import { toDisplayName } from '@lib/utils';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui/select';
 
 // Wait for a pause in typing before querying; each search is a database round trip.
 const SEARCH_DEBOUNCE_MS = 350;
@@ -26,11 +26,8 @@ function nextMemberId() { return `member-${crypto.randomUUID()}`; }
 export function HouseholdWorkspace() {
   const router = useRouter();
   const [state, dispatch] = useReducer(householdReducer, undefined, createDraftHousehold);
-  const [address, setAddress] = useState('');
-  const [memberName, setMemberName] = useState('');
-  const [memberDharmaName, setMemberDharmaName] = useState('');
-  const [selectedFamilyId, setSelectedFamilyId] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [operation, setOperation] = useState<'add-family' | 'add-member' | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -43,28 +40,17 @@ export function HouseholdWorkspace() {
   const lastSearchedQuery = useRef('');
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const household = state.household;
-  // Fill the family automatically: keep an explicit choice, otherwise use the newest family.
-  const familyIds = household?.families.map((family) => family.id) ?? [];
-  const activeFamilyId = familyIds.includes(selectedFamilyId) ? selectedFamilyId : (familyIds.at(-1) ?? '');
 
-  function addFamily(event: FormEvent) {
-    event.preventDefault();
-    if (!address.trim()) return;
-    dispatch({ type: 'family-added', address });
+  function applyOperation(values: FamilyOperationValues) {
+    if (operation === 'add-family') dispatch({ type: 'family-added', address: values.address });
+    if (operation === 'add-member') {
+      const dharmaName = values.dharmaName.trim();
+      const member: Member = { id: nextMemberId(), fullName: values.name, ...(dharmaName ? { dharmaName } : {}), ...(values.yearOfBirth ? { yearOfBirth: values.yearOfBirth } : {}) };
+      dispatch({ type: 'member-added', familyId: values.targetId, member });
+    }
     setError(null);
-    setAddress('');
+    setOperation(null);
   }
-  function addMember(event: FormEvent) {
-    event.preventDefault();
-    if (!activeFamilyId || !memberName.trim()) return;
-    const dharmaName = memberDharmaName.trim();
-    const member: Member = { id: nextMemberId(), fullName: memberName, ...(dharmaName ? { dharmaName } : {}) };
-    dispatch({ type: 'member-added', familyId: activeFamilyId, member });
-    setError(null);
-    setMemberName('');
-    setMemberDharmaName('');
-  }
-
   async function save() {
     if (!household || !state.canSave || saving) return;
     setSaving(true);
@@ -165,14 +151,12 @@ export function HouseholdWorkspace() {
     {creating && <>
     {error && <p className="notice" role="alert">{error}</p>}
     <div className="household-create-layout"><div>
-    <section className="household-actions" aria-label="Thêm dữ liệu hộ gia đình">
-      <form onSubmit={addFamily}><Label className="form-field">Địa chỉ gia đình<Input value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Ví dụ: 12 Lê Lợi" required /></Label><Button type="submit"><Plus aria-hidden="true" /> Thêm gia đình</Button></form>
-      {household && <form onSubmit={addMember}><Label className="form-field">Thành viên<Input value={memberName} onChange={(event) => setMemberName(event.target.value)} placeholder="Họ và tên" required /></Label><Label className="form-field">Pháp danh<Input value={memberDharmaName} onChange={(event) => setMemberDharmaName(event.target.value)} placeholder="Nếu có" /></Label><div className="form-field"><Label id="family-select-label">Gia đình</Label><Select value={activeFamilyId} onValueChange={setSelectedFamilyId} required><SelectTrigger aria-labelledby="family-select-label"><SelectValue placeholder="Chọn gia đình" /></SelectTrigger><SelectContent>{household.families.map((family) => <SelectItem key={family.id} value={family.id}>{family.address}</SelectItem>)}</SelectContent></Select></div><Button type="submit"><Plus aria-hidden="true" /> Thêm thành viên</Button></form>}
-    </section>
-    {!household ? <section className="empty-panel"><Search aria-hidden="true" /><h2>Thêm hộ gia đình mới</h2><p>Thêm địa chỉ gia đình đầu tiên, sau đó bổ sung thành viên để lưu hồ sơ.</p></section> : <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}><SortableContext items={household.families.flatMap((family) => family.members.map((member) => member.id))} strategy={verticalListSortingStrategy}><div className="family-grid">{household.families.map((family) => <FamilyCard key={family.id} family={family} />)}</div></SortableContext></DndContext>}
+    <div className="household-create-actions"><Button type="button" onClick={() => setOperation('add-family')}><Plus aria-hidden="true" /> Thêm gia đình</Button><Button type="button" variant="secondary" disabled={!household?.families.length} onClick={() => setOperation('add-member')}><Plus aria-hidden="true" /> Thêm thành viên</Button></div>
+    {!household ? <section className="empty-panel"><Search aria-hidden="true" /><h2>Thêm hộ gia đình mới</h2><p>Thêm gia đình đầu tiên, sau đó bổ sung thành viên để lưu hồ sơ.</p><Button type="button" onClick={() => setOperation('add-family')}><Plus aria-hidden="true" /> Thêm gia đình đầu tiên</Button></section> : <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}><SortableContext items={household.families.flatMap((family) => family.members.map((member) => member.id))} strategy={verticalListSortingStrategy}><div className="family-grid">{household.families.map((family) => <FamilyCard key={family.id} family={family} />)}</div></SortableContext></DndContext>}
     </div></div>
     {household && <footer className="editor-footer"><Button type="button" variant="ghost" className="text-button" onClick={() => setConfirmDiscard(true)}><X aria-hidden="true" /> Đóng và bỏ bản nháp</Button><span>{state.canSave ? 'Sẵn sàng lưu thay đổi' : 'Mỗi gia đình cần có ít nhất một thành viên.'}</span><div><Button type="button" disabled={!state.canSave || saving} onClick={() => void save()}><Save aria-hidden="true" /> {saving ? 'Đang lưu…' : 'Lưu thay đổi'}</Button><Button type="button" disabled={!state.canPrint} variant="secondary"><Printer aria-hidden="true" /> In A5</Button></div></footer>}
     </>}
-    <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Bỏ bản nháp</AlertDialogTitle><AlertDialogDescription>Các thay đổi chưa lưu sẽ bị mất. Bạn có muốn tiếp tục?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Ở lại</AlertDialogCancel><AlertDialogAction onClick={() => { dispatch({ type: 'cleared' }); setConfirmDiscard(false); setCreating(false); setSelectedFamilyId(''); setAddress(''); setMemberName(''); setError(null); }}>Bỏ bản nháp</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+    {operation && <FamilyOperationDialog operation={operation} families={household?.families ?? []} selectedIds={[]} saving={saving} onClose={() => setOperation(null)} onSubmit={applyOperation} />}
+    <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Bỏ bản nháp</AlertDialogTitle><AlertDialogDescription>Các thay đổi chưa lưu sẽ bị mất. Bạn có muốn tiếp tục?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Ở lại</AlertDialogCancel><AlertDialogAction onClick={() => { dispatch({ type: 'cleared' }); setConfirmDiscard(false); setCreating(false); setError(null); }}>Bỏ bản nháp</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </section>;
 }

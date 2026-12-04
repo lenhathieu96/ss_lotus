@@ -27,32 +27,38 @@ describe('HouseholdWorkspace', () => {
     expect(screen.queryByRole('navigation', { name: 'Đường dẫn' })).not.toBeInTheDocument();
   });
 
-  it('fills the family for a new member automatically, preferring an explicit choice', async () => {
+  it('adds families and members through dialogs, defaulting a new member to the newest family', async () => {
     const user = userEvent.setup();
     render(<HouseholdWorkspace />);
     await user.click(screen.getByRole('button', { name: 'Thêm hộ' }));
-    await user.type(screen.getByRole('textbox', { name: 'Địa chỉ gia đình' }), '12 Lê Lợi');
-    await user.click(screen.getByRole('button', { name: 'Thêm gia đình' }));
+    expect(screen.getByRole('button', { name: 'Thêm thành viên' })).toBeDisabled();
 
-    expect(screen.getByRole('combobox', { name: /Gia đình/ })).toHaveTextContent(/12 lê lợi/i);
+    await user.click(screen.getAllByRole('button', { name: /Thêm gia đình/ })[0]);
+    await user.type(within(screen.getByRole('dialog', { name: 'Thêm gia đình' })).getByLabelText('Địa chỉ gia đình mới'), '12 Lê Lợi');
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Xác nhận' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '12 LÊ LỢI' })).toBeVisible();
 
-    await user.type(screen.getByRole('textbox', { name: 'Thành viên' }), 'Lê An');
     await user.click(screen.getByRole('button', { name: 'Thêm thành viên' }));
-
+    const memberDialog = within(screen.getByRole('dialog', { name: 'Thêm thành viên' }));
+    expect(memberDialog.getByLabelText('Gia đình nhận thành viên')).toHaveDisplayValue(/^12 LÊ LỢI/);
+    await user.type(memberDialog.getByLabelText('Họ và tên'), 'Lê An');
+    await user.click(memberDialog.getByRole('button', { name: 'Xác nhận' }));
     expect(within(screen.getByRole('article')).getByText('Lê An')).toBeVisible();
     expect(within(screen.getByRole('article')).getByText('Pháp danh: Chưa có')).toBeVisible();
 
-    await user.type(screen.getByRole('textbox', { name: 'Thành viên' }), 'Lê Bình');
-    await user.type(screen.getByRole('textbox', { name: 'Pháp danh' }), 'Tịnh Tâm');
     await user.click(screen.getByRole('button', { name: 'Thêm thành viên' }));
-
+    const second = within(screen.getByRole('dialog', { name: 'Thêm thành viên' }));
+    await user.type(second.getByLabelText('Họ và tên'), 'Lê Bình');
+    await user.type(second.getByLabelText('Pháp danh'), 'Tịnh Tâm');
+    await user.click(second.getByRole('button', { name: 'Xác nhận' }));
     expect(within(screen.getByRole('article')).getByText('Pháp danh: TỊNH TÂM')).toBeVisible();
-    expect(screen.getByRole('textbox', { name: 'Pháp danh' })).toHaveValue('');
 
-    await user.type(screen.getByRole('textbox', { name: 'Địa chỉ gia đình' }), '5 Trần Phú');
-    await user.click(screen.getByRole('button', { name: 'Thêm gia đình' }));
-
-    expect(screen.getByRole('combobox', { name: /Gia đình/ })).toHaveTextContent(/5 trần phú/i);
+    await user.click(screen.getAllByRole('button', { name: /Thêm gia đình/ })[0]);
+    await user.type(within(screen.getByRole('dialog', { name: 'Thêm gia đình' })).getByLabelText('Địa chỉ gia đình mới'), '5 Trần Phú');
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Xác nhận' }));
+    await user.click(screen.getByRole('button', { name: 'Thêm thành viên' }));
+    expect(within(screen.getByRole('dialog', { name: 'Thêm thành viên' })).getByLabelText('Gia đình nhận thành viên')).toHaveDisplayValue(/^5 TRẦN PHÚ/);
   });
 
   it('starts with search and hides creation fields until requested', async () => {
@@ -61,10 +67,11 @@ describe('HouseholdWorkspace', () => {
 
     expect(screen.getByRole('heading', { name: 'Cầu An' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Tìm kiếm' })).toBeVisible();
-    expect(screen.queryByRole('textbox', { name: 'Địa chỉ gia đình' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Thêm gia đình/ })).not.toBeInTheDocument();
     expect(screen.queryByText('Không tìm thấy hộ phù hợp')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Thêm hộ' }));
-    expect(screen.getByRole('textbox', { name: 'Địa chỉ gia đình' })).toBeVisible();
+    expect(screen.getAllByRole('button', { name: /Thêm gia đình/ })[0]).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('asks for confirmation before discarding a household draft', async () => {
@@ -72,8 +79,9 @@ describe('HouseholdWorkspace', () => {
     render(<HouseholdWorkspace />);
 
     await user.click(screen.getByRole('button', { name: 'Thêm hộ' }));
-    await user.type(screen.getByRole('textbox', { name: 'Địa chỉ gia đình' }), '12 Lê Lợi');
-    await user.click(screen.getByRole('button', { name: 'Thêm gia đình' }));
+    await user.click(screen.getAllByRole('button', { name: /Thêm gia đình/ })[0]);
+    await user.type(within(screen.getByRole('dialog', { name: 'Thêm gia đình' })).getByLabelText('Địa chỉ gia đình mới'), '12 Lê Lợi');
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Xác nhận' }));
     await user.click(screen.getByRole('button', { name: 'Đóng và bỏ bản nháp' }));
 
     expect(screen.getByRole('alertdialog', { name: 'Bỏ bản nháp' })).toBeVisible();
