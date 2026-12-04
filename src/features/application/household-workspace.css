@@ -12,7 +12,7 @@
 .household-input-icon input { padding-inline:46px; height:var(--control-height); background:white; font-size:16px; }
 .household-clear-query { position:absolute; right:4px; top:4px; width:36px; height:36px; min-height:0; padding:0; }
 .household-search-hints { display:flex; justify-content:space-between; gap:var(--field-label-gap); margin-top:var(--field-label-gap); color:var(--muted-foreground); font-size:13px; }
-.household-search-create-row { display:flex; justify-content:space-between; align-items:center; gap:var(--field-group-gap); border-top:1px solid #d6e3d9; margin-top:22px; padding-top:var(--field-group-gap); }
+.household-search-create-row { display:flex; justify-content:space-between; align-items:center; gap:var(--field-group-gap); border-top:1px solid var(--border); margin-top:22px; padding-top:var(--field-group-gap); }
 .household-search-create-row p { font-size:13px; }
 .household-search-create-row button { text-decoration:none; color:var(--primary); }
 .household-season-note { display:flex; justify-content:space-between; gap:var(--field-group-gap); font-size:12px; color:var(--muted-foreground); margin:18px 0 var(--section-gap); }
@@ -22,7 +22,7 @@
 .household-list-heading p,.household-list-heading > span { font-size:13px; color:var(--muted-foreground); }
 .household-results-table { border:1px solid var(--border); border-radius:14px; background:white; overflow:hidden; }
 .household-table-header,.household-result-row { display:grid; grid-template-columns:110px minmax(0,1.4fr) minmax(0,1fr) 44px; gap:20px; align-items:center; padding:20px 24px; }
-.household-table-header { background:#f0f4ef; color:#6b776f; font-size:11px; font-weight:800; letter-spacing:.08em; }
+.household-table-header { background:var(--muted); color:var(--muted-foreground); font-size:11px; font-weight:800; letter-spacing:.08em; }
 .household-result-row { width:100%; text-align:left; border-bottom:1px solid var(--border); text-decoration:none; color:var(--foreground); min-height:100px; }
 .household-result-row:hover { background:#f5f8f4; }
 .household-code { color:var(--primary); font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; }
@@ -37,7 +37,7 @@
 .household-create-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--panel-padding); }
 .family-workspace-heading h2 { margin:6px 0; font-size:24px; }.family-workspace-heading > p:last-child { font-size:13px; }
 .family-card-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
-.family-card-heading .family-count { display:grid; place-items:center; background:#e5eee3; color:var(--primary); border-radius:10px; min-width:40px; height:40px; font-size:20px; }
+.family-card-heading .family-count { display:grid; place-items:center; background:var(--accent); color:var(--primary); border-radius:10px; min-width:40px; height:40px; font-size:20px; }
 .family-select-all { display:flex; align-items:center; gap:10px; min-height:44px; margin-top:12px; font-size:13px; }
 .member-select,.family-select-all input { width:18px; height:18px; accent-color:var(--primary); flex:none; }
 .member-info { flex:1; min-width:0; }.member-info > strong { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }

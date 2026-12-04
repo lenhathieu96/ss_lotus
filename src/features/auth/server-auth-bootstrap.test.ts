@@ -18,9 +18,9 @@ describe('server auth bootstrap', () => {
     vi.clearAllMocks();
     mocks.getClaims.mockResolvedValue({ data: { claims: { sub: 'user-1', email: 'admin@ss-lotus.local' } }, error: null });
     mocks.get.mockReturnValue(undefined);
-    mocks.rpc.mockImplementation((name: string) => {
-      if (name === 'list_my_pagodas') return Promise.resolve({ data: [{ id: 'pagoda-1', slug: 'one', name: 'One' }], error: null });
-      return Promise.resolve({ data: true, error: null });
+    mocks.rpc.mockResolvedValue({
+      data: { isAdmin: true, pagodas: [{ id: 'pagoda-1', slug: 'one', name: 'One' }] },
+      error: null,
     });
   });
 
@@ -32,12 +32,34 @@ describe('server auth bootstrap', () => {
       activePagoda: { id: 'pagoda-1', slug: 'one', name: 'One' },
       isLibraryAdmin: true,
     });
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+    expect(mocks.rpc).toHaveBeenCalledWith('get_auth_bootstrap');
+  });
+
+  it('marks a pagoda member who is not a platform admin', async () => {
+    mocks.rpc.mockResolvedValue({
+      data: { isAdmin: false, pagodas: [{ id: 'pagoda-1', slug: 'one', name: 'One' }] },
+      error: null,
+    });
+    const { loadServerAuthBootstrap } = await import('./server-auth-bootstrap');
+    await expect(loadServerAuthBootstrap()).resolves.toMatchObject({ kind: 'ready', isLibraryAdmin: false });
   });
 
   it('does not manufacture access when membership is empty', async () => {
-    mocks.rpc.mockImplementation((name: string) => Promise.resolve({ data: name === 'is_admin' ? false : [], error: null }));
+    mocks.rpc.mockResolvedValue({ data: { isAdmin: false, pagodas: [] }, error: null });
     const { loadServerAuthBootstrap } = await import('./server-auth-bootstrap');
     await expect(loadServerAuthBootstrap()).resolves.toEqual({ kind: 'empty-access' });
+  });
+
+  it('treats a permission failure as empty access and an auth failure as logged out', async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: { code: '42501', message: 'denied' } });
+    let mod = await import('./server-auth-bootstrap');
+    await expect(mod.loadServerAuthBootstrap()).resolves.toEqual({ kind: 'empty-access' });
+
+    vi.resetModules();
+    mocks.rpc.mockResolvedValue({ data: null, error: { code: 'PGRST301', status: 401, message: 'jwt expired' } });
+    mod = await import('./server-auth-bootstrap');
+    await expect(mod.loadServerAuthBootstrap()).resolves.toEqual({ kind: 'unauthenticated' });
   });
 
   it('does not turn provider unavailability into a logout', async () => {
