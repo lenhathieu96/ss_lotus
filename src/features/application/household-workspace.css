@@ -46,7 +46,7 @@
 .household-detail-page .member-head-badge { display:inline; flex:none; color:var(--primary); background:#edf4ef; padding:2px 6px; border-radius:5px; font-size:10px; }
 .household-detail-page .member-row.is-selected { background:#edf4ef; }
 .family-dropzone { display:flex; align-items:center; justify-content:center; gap:8px; min-height:52px; margin:12px; border:1px dashed #c3d4c4; border-radius:9px; color:var(--muted-foreground); font-size:12px; }
-.family-dropzone svg { width:18px; }.family-card.is-drop-target { outline:2px solid var(--primary); }.family-card.is-drop-target .family-dropzone { background:#edf4ef; }
+.family-card.is-drop-target { outline:2px solid var(--primary); }.family-card.is-drop-target .family-dropzone { background:#edf4ef; }
 .family-operation-dialog { display:flex; flex-direction:column; padding:0; gap:0; max-height:calc(100dvh - 32px); overflow:hidden; }
 .family-operation-dialog [data-slot=dialog-header] { padding:24px; border-bottom:1px solid var(--border); }
 .family-operation-form { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
@@ -162,3 +162,6 @@
 .household-create-layout .family-card.is-drop-target, .household-detail-families .family-card.is-drop-target { outline:2px solid var(--primary); outline-offset:-2px; background:#f6faf7; }
 .household-create-layout .family-dropzone, .household-detail-families .family-dropzone { min-height:56px; }
 @media(max-width:760px) { .household-create-layout .family-grid, .household-detail-page .household-detail-families { grid-template-columns:1fr; } .household-create-layout .member-list, .household-detail-families .member-list { max-height:none; } }
+.family-dropzone { padding:12px 16px; text-align:center; line-height:1.5; }
+.family-dropzone svg { flex:none; width:18px; height:18px; }
+.household-create-layout .member-list:empty, .household-detail-families .member-list:empty { min-height:0; }
