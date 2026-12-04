@@ -69,7 +69,6 @@
   --dialog-footer-padding-y: var(--space-4);
   --dialog-footer-padding-x: var(--space-6);
   --control-height: 44px;
-  --search-control-height: 56px;
 }
 
 @media (max-width: 768px) {

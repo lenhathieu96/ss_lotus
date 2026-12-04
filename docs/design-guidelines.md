@@ -31,6 +31,8 @@ The brand mark is the "Tử kim" lotus seal (`src/components/brand/lotus-seal.ts
 
 ## Component use
 
+All buttons come from the shared `Button` primitive and use the default control height (`--control-height`, 44px). Do not enlarge a button with feature CSS; search fields on Cầu An and Hương linh use the same 44px height so they align with the search button. Only compact in-table actions use `size="sm"`.
+
 Use the existing primitives when their semantic role fits:
 
 - `Button` for actions, including the SS Lotus `catalog` variant for catalog secondary actions.

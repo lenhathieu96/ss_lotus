@@ -521,7 +521,7 @@ body {
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 .catalog-search-wide { display: block; max-width: none; margin-bottom: var(--field-group-gap); }
-.catalog-search-wide [data-slot="input"] { min-height: 48px; border-radius: 12px; font-size: 1rem; }
+.catalog-search-wide [data-slot="input"] { min-height: var(--control-height); border-radius: 12px; font-size: 1rem; }
 .catalog-filters { display: flex; flex-wrap: wrap; gap: var(--action-gap); margin-bottom: var(--field-group-gap); }
 .catalog-filter { display: inline-flex; align-items: center; gap: .45rem; min-height: 36px; padding: 0 .85rem; color: var(--foreground); font: inherit; font-size: .85rem; font-weight: 700; background: #fff; border: 1px solid var(--border); border-radius: 99px; cursor: pointer; }
 .catalog-filter span { color: var(--muted-foreground); font-size: .75rem; font-variant-numeric: tabular-nums; }
