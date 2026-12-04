@@ -1,7 +1,13 @@
 'use client';
 
-import { DashboardShell } from '@features/dashboard/components/dashboard-shell';
+import { PublicLibraryHeader } from './public-library-header';
 
 export function PublicLibraryLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <DashboardShell publicLibrary>{children}</DashboardShell>;
+  return (
+    <div className="public-library-shell">
+      <a className="skip-link" href="#main-content">Đến nội dung chính</a>
+      <PublicLibraryHeader />
+      <div id="main-content" className="public-library-content">{children}</div>
+    </div>
+  );
 }

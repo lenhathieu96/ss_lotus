@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode, useEffect, useState } from 'react';
-import { LogIn, Menu } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@components/ui/button';
@@ -11,11 +11,11 @@ import { useOptionalPagodaAccess } from '@features/pagodas/pagoda-access-context
 import { clearActivePagodaId, removeStoredActivePagodaId } from '@features/pagodas/pagoda-client';
 import { useDashboardAccess } from '@features/auth/components/dashboard-access-context';
 import {
-  DashboardSidebar, adminLibraryNavigation, isCurrentRoute, publicLibraryNavigation, ritualNavigation, settingsNavigation,
+  DashboardSidebar, adminLibraryNavigation, isCurrentRoute, ritualNavigation, settingsNavigation,
   type NavigationGroup,
 } from './dashboard-sidebar';
 
-export function DashboardShell({ children, publicLibrary = false }: { children: ReactNode; publicLibrary?: boolean }) {
+export function DashboardShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [libraryAdmin, setLibraryAdmin] = useState(false);
@@ -25,7 +25,6 @@ export function DashboardShell({ children, publicLibrary = false }: { children: 
   const router = useRouter();
 
   useEffect(() => {
-    if (publicLibrary) return;
     let active = true;
     let retryTimer: number | null = null;
     async function refreshCapability() {
@@ -61,7 +60,7 @@ export function DashboardShell({ children, publicLibrary = false }: { children: 
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('ss-lotus:library-admin-revoked', onRevoked);
     };
-  }, [dashboardAccess?.isLibraryAdmin, publicLibrary]);
+  }, [dashboardAccess?.isLibraryAdmin]);
 
   async function signOut() {
     await authRepository.signOut();
@@ -72,9 +71,7 @@ export function DashboardShell({ children, publicLibrary = false }: { children: 
     router.refresh();
   }
 
-  const generalItems = publicLibrary
-    ? [publicLibraryNavigation]
-    : libraryAdmin ? [settingsNavigation, adminLibraryNavigation] : [settingsNavigation];
+  const generalItems = libraryAdmin ? [settingsNavigation, adminLibraryNavigation] : [settingsNavigation];
   const groups: NavigationGroup[] = [
     { label: 'Nghi lễ', items: ritualNavigation },
     { label: 'Chung', items: generalItems },
@@ -91,8 +88,7 @@ export function DashboardShell({ children, publicLibrary = false }: { children: 
         pathname={pathname}
         open={menuOpen}
         collapsed={sidebarCollapsed}
-        publicLibrary={publicLibrary}
-        pagodaName={publicLibrary ? undefined : activePagodaName}
+        pagodaName={activePagodaName}
         username={dashboardAccess?.username}
         accountCaption={accountCaption}
         onToggleCollapsed={() => setSidebarCollapsed((collapsed) => !collapsed)}
@@ -102,8 +98,7 @@ export function DashboardShell({ children, publicLibrary = false }: { children: 
       <div className="workspace">
         <header className="topbar">
           <Button className="menu-button" variant="secondary" size="icon" type="button" aria-label="Mở điều hướng" onClick={() => setMenuOpen((open) => !open)}><Menu /></Button>
-          <p className="topbar-title">{publicLibrary ? 'Thư viện Phật học' : activePagodaName}</p>
-          {publicLibrary && <Button asChild className="profile" variant="secondary"><Link href="/login"><LogIn aria-hidden="true" /> Đăng nhập</Link></Button>}
+          <p className="topbar-title">{activePagodaName}</p>
         </header>
         <main id="main-content">{children}</main>
       </div>

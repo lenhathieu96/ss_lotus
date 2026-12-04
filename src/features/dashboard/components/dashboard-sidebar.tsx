@@ -1,7 +1,7 @@
 'use client';
 
 import type { ComponentType } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, Flame, Heart, LogIn, LogOut, Settings } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Flame, Heart, LogOut, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@components/ui/button';
 import { LotusSeal } from '@components/brand/lotus-seal';
@@ -15,7 +15,6 @@ export const ritualNavigation: NavigationItem[] = [
 ];
 export const settingsNavigation: NavigationItem = { to: '/settings', label: 'Cài đặt', icon: Settings };
 export const adminLibraryNavigation: NavigationItem = { to: '/admin/thu-vien', label: 'Thư viện', icon: BookOpen };
-export const publicLibraryNavigation: NavigationItem = { to: '/thu-vien', label: 'Thư viện', icon: BookOpen };
 
 export function isCurrentRoute(pathname: string, route: string): boolean {
   return pathname === route || pathname.startsWith(`${route}/`);
@@ -26,7 +25,6 @@ type SidebarProps = Readonly<{
   pathname: string;
   open: boolean;
   collapsed: boolean;
-  publicLibrary: boolean;
   pagodaName?: string;
   username?: string;
   accountCaption?: string;
@@ -36,7 +34,7 @@ type SidebarProps = Readonly<{
 }>;
 
 export function DashboardSidebar({
-  groups, pathname, open, collapsed, publicLibrary, pagodaName, username, accountCaption,
+  groups, pathname, open, collapsed, pagodaName, username, accountCaption,
   onToggleCollapsed, onNavigate, onSignOut,
 }: SidebarProps) {
   const className = `sidebar${open ? ' open' : ''}${collapsed ? ' collapsed' : ''}`;
@@ -45,7 +43,7 @@ export function DashboardSidebar({
   return (
     <aside className={className} aria-label="Điều hướng chính">
       <div className="sidebar-top">
-        <div className="brand"><LotusSeal className="brand-seal" /><div><strong>SS Lotus</strong><small className="sidebar-caption">{publicLibrary ? 'Thư viện Phật học' : 'Quản trị chùa'}</small></div></div>
+        <div className="brand"><LotusSeal className="brand-seal" /><div><strong>SS Lotus</strong><small className="sidebar-caption">Quản trị chùa</small></div></div>
         <Button className="sidebar-collapse-toggle" variant="ghost" size="icon-sm" type="button" aria-label={collapsed ? 'Mở rộng điều hướng' : 'Thu gọn điều hướng'} onClick={onToggleCollapsed}>
           {collapsed ? <ChevronRight aria-hidden="true" /> : <ChevronLeft aria-hidden="true" />}
         </Button>
@@ -63,13 +61,11 @@ export function DashboardSidebar({
           </div>
         ))}
       </nav>
-      {publicLibrary
-        ? <Button asChild className="logout" variant="ghost"><Link href="/login" aria-label="Đăng nhập" title={collapsed ? 'Đăng nhập' : undefined}><LogIn aria-hidden="true" /> <span>Đăng nhập</span></Link></Button>
-        : <div className="sidebar-account">
-          <span className="sidebar-avatar" aria-hidden="true">{initial}</span>
-          <div className="sidebar-account-text"><b>{username ?? 'Tài khoản'}</b><small>{accountCaption}</small></div>
-          <Button className="logout" variant="ghost" size="icon-sm" type="button" onClick={onSignOut} aria-label="Đăng xuất" title="Đăng xuất"><LogOut aria-hidden="true" /></Button>
-        </div>}
+      <div className="sidebar-account">
+        <span className="sidebar-avatar" aria-hidden="true">{initial}</span>
+        <div className="sidebar-account-text"><b>{username ?? 'Tài khoản'}</b><small>{accountCaption}</small></div>
+        <Button className="logout" variant="ghost" size="icon-sm" type="button" onClick={onSignOut} aria-label="Đăng xuất" title="Đăng xuất"><LogOut aria-hidden="true" /></Button>
+      </div>
     </aside>
   );
 }
