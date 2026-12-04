@@ -40,6 +40,14 @@ describe('HouseholdWorkspace', () => {
     await user.click(screen.getByRole('button', { name: 'Thêm thành viên' }));
 
     expect(within(screen.getByRole('article')).getByText('Lê An')).toBeVisible();
+    expect(within(screen.getByRole('article')).getByText('Pháp danh: Chưa có')).toBeVisible();
+
+    await user.type(screen.getByRole('textbox', { name: 'Thành viên' }), 'Lê Bình');
+    await user.type(screen.getByRole('textbox', { name: 'Pháp danh' }), 'Tịnh Tâm');
+    await user.click(screen.getByRole('button', { name: 'Thêm thành viên' }));
+
+    expect(within(screen.getByRole('article')).getByText('Pháp danh: TỊNH TÂM')).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'Pháp danh' })).toHaveValue('');
 
     await user.type(screen.getByRole('textbox', { name: 'Địa chỉ gia đình' }), '5 Trần Phú');
     await user.click(screen.getByRole('button', { name: 'Thêm gia đình' }));

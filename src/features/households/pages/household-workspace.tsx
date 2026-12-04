@@ -28,6 +28,7 @@ export function HouseholdWorkspace() {
   const [state, dispatch] = useReducer(householdReducer, undefined, createDraftHousehold);
   const [address, setAddress] = useState('');
   const [memberName, setMemberName] = useState('');
+  const [memberDharmaName, setMemberDharmaName] = useState('');
   const [selectedFamilyId, setSelectedFamilyId] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -56,10 +57,12 @@ export function HouseholdWorkspace() {
   function addMember(event: FormEvent) {
     event.preventDefault();
     if (!activeFamilyId || !memberName.trim()) return;
-    const member: Member = { id: nextMemberId(), fullName: memberName };
+    const dharmaName = memberDharmaName.trim();
+    const member: Member = { id: nextMemberId(), fullName: memberName, ...(dharmaName ? { dharmaName } : {}) };
     dispatch({ type: 'member-added', familyId: activeFamilyId, member });
     setError(null);
     setMemberName('');
+    setMemberDharmaName('');
   }
 
   async function save() {
@@ -164,7 +167,7 @@ export function HouseholdWorkspace() {
     <div className="household-create-layout"><div>
     <section className="household-actions" aria-label="Thêm dữ liệu hộ gia đình">
       <form onSubmit={addFamily}><Label className="form-field">Địa chỉ gia đình<Input value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Ví dụ: 12 Lê Lợi" required /></Label><Button type="submit"><Plus aria-hidden="true" /> Thêm gia đình</Button></form>
-      {household && <form onSubmit={addMember}><Label className="form-field">Thành viên<Input value={memberName} onChange={(event) => setMemberName(event.target.value)} placeholder="Họ và tên" required /></Label><div className="form-field"><Label id="family-select-label">Gia đình</Label><Select value={activeFamilyId} onValueChange={setSelectedFamilyId} required><SelectTrigger aria-labelledby="family-select-label"><SelectValue placeholder="Chọn gia đình" /></SelectTrigger><SelectContent>{household.families.map((family) => <SelectItem key={family.id} value={family.id}>{family.address}</SelectItem>)}</SelectContent></Select></div><Button type="submit"><Plus aria-hidden="true" /> Thêm thành viên</Button></form>}
+      {household && <form onSubmit={addMember}><Label className="form-field">Thành viên<Input value={memberName} onChange={(event) => setMemberName(event.target.value)} placeholder="Họ và tên" required /></Label><Label className="form-field">Pháp danh<Input value={memberDharmaName} onChange={(event) => setMemberDharmaName(event.target.value)} placeholder="Nếu có" /></Label><div className="form-field"><Label id="family-select-label">Gia đình</Label><Select value={activeFamilyId} onValueChange={setSelectedFamilyId} required><SelectTrigger aria-labelledby="family-select-label"><SelectValue placeholder="Chọn gia đình" /></SelectTrigger><SelectContent>{household.families.map((family) => <SelectItem key={family.id} value={family.id}>{family.address}</SelectItem>)}</SelectContent></Select></div><Button type="submit"><Plus aria-hidden="true" /> Thêm thành viên</Button></form>}
     </section>
     {!household ? <section className="empty-panel"><Search aria-hidden="true" /><h2>Thêm hộ gia đình mới</h2><p>Thêm địa chỉ gia đình đầu tiên, sau đó bổ sung thành viên để lưu hồ sơ.</p></section> : <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}><SortableContext items={household.families.flatMap((family) => family.members.map((member) => member.id))} strategy={verticalListSortingStrategy}><div className="family-grid">{household.families.map((family) => <FamilyCard key={family.id} family={family} />)}</div></SortableContext></DndContext>}
     </div></div>
