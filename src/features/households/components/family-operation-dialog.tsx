@@ -34,6 +34,7 @@ export function FamilyOperationDialog({ operation, families, selectedIds, saving
   return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}><DialogContent className="family-operation-dialog" showCloseButton={!saving} aria-describedby={undefined}>
     <DialogHeader><DialogTitle>{titles[operation]}</DialogTitle></DialogHeader>
     <form className="family-operation-form" onSubmit={(event) => { event.preventDefault(); if (canSubmit && !saving) onSubmit({ address, members: namedRows, sourceId, targetId }); }}>
+      <div className="family-operation-body">
       <fieldset disabled={saving} className="family-operation-fields">
         {(operation === 'add-family' || operation === 'split') && <Label>Địa chỉ gia đình mới<Input required value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Ví dụ: 12 Lê Lợi" /></Label>}
         {operation === 'add-member' && <MemberRowsEditor rows={rows} onChange={setRows} />}
@@ -41,6 +42,7 @@ export function FamilyOperationDialog({ operation, families, selectedIds, saving
         {['add-member', 'move', 'merge'].includes(operation) && <Label>{operation === 'merge' ? 'Gia đình đích để gộp' : 'Gia đình nhận thành viên'}<select required value={targetId} onChange={(event) => setTargetId(event.target.value)}><option value="">Chọn gia đình</option>{targets.map((family) => <option key={family.id} value={family.id}>{family.address}{!family.members.length ? ' · Đang trống' : ''}</option>)}</select></Label>}
         {['move', 'split', 'archive'].includes(operation) && <ul className="family-operation-selection">{families.flatMap((family) => family.members).filter((member) => selectedIds.includes(member.id)).map((member) => <li key={member.id}>{member.fullName}</li>)}</ul>}
       </fieldset>
+      </div>
       <DialogFooter><Button type="button" variant="secondary" disabled={saving} onClick={onClose}>Hủy</Button><Button type="submit" disabled={saving || !canSubmit}>{operation === 'add-member' && namedRows.length > 1 ? `Thêm ${namedRows.length} thành viên` : 'Xác nhận'}</Button></DialogFooter>
     </form>
   </DialogContent></Dialog>;
