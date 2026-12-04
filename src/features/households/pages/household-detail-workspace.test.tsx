@@ -142,7 +142,8 @@ describe('HouseholdDetailWorkspace', () => {
 
     fireEvent.click(within(screen.getByRole('article', { name: 'Địa chỉ A' })).getByRole('button', { name: /Thêm thành viên/ }));
     const dialog = within(screen.getByRole('dialog', { name: 'Thêm thành viên' }));
-    expect(dialog.getByLabelText('Gia đình nhận thành viên')).toHaveDisplayValue(/^Địa chỉ A/i);
+    expect(dialog.getByText('Địa chỉ A')).toBeVisible();
+    expect(dialog.queryByLabelText('Gia đình nhận thành viên')).not.toBeInTheDocument();
     fireEvent.change(dialog.getByLabelText('Họ và tên (dòng 1)'), { target: { value: 'Thành Viên C' } });
     fireEvent.click(dialog.getByRole('button', { name: 'Xác nhận' }));
 

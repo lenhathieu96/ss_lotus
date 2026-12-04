@@ -41,7 +41,8 @@ describe('HouseholdWorkspace', () => {
 
     await user.click(screen.getByRole('button', { name: 'Thêm thành viên vào 12 LÊ LỢI' }));
     const first = within(screen.getByRole('dialog', { name: 'Thêm thành viên' }));
-    expect(first.getByLabelText('Gia đình nhận thành viên')).toHaveDisplayValue(/^12 LÊ LỢI/);
+    expect(first.getByText('12 LÊ LỢI')).toBeVisible();
+    expect(first.queryByLabelText('Gia đình nhận thành viên')).not.toBeInTheDocument();
     await user.type(first.getByLabelText('Họ và tên (dòng 1)'), 'Lê An');
     await user.click(first.getByRole('button', { name: 'Xác nhận' }));
     expect(within(screen.getByRole('article', { name: '12 LÊ LỢI' })).getByText('Lê An')).toBeVisible();
@@ -49,7 +50,7 @@ describe('HouseholdWorkspace', () => {
 
     await user.click(screen.getByRole('button', { name: 'Thêm thành viên vào 5 TRẦN PHÚ' }));
     const second = within(screen.getByRole('dialog', { name: 'Thêm thành viên' }));
-    expect(second.getByLabelText('Gia đình nhận thành viên')).toHaveDisplayValue(/^5 TRẦN PHÚ/);
+    expect(second.getByText('5 TRẦN PHÚ')).toBeVisible();
     await user.type(second.getByLabelText('Họ và tên (dòng 1)'), 'Lê Bình');
     await user.type(second.getByLabelText('Pháp danh (dòng 1)'), 'Tịnh Tâm');
     await user.click(second.getByRole('button', { name: 'Xác nhận' }));

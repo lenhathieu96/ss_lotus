@@ -154,3 +154,4 @@
 .household-create-layout .family-grid { grid-template-columns:1fr; }
 .family-card-heading { align-items:center; }
 .family-card header > .family-card-heading { flex:1 1 auto; width:100%; }
+.family-operation-context { margin:4px 0 0; color:var(--muted-foreground); font-size:14px; font-weight:700; }

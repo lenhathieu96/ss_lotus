@@ -24,6 +24,7 @@ export function FamilyOperationDialog({ operation, families, selectedIds, target
   const [rows, setRows] = useState<MemberDraft[]>(initialMemberRows);
   const namedRows = rows.filter((row) => row.name.trim());
   const hasOrphanDharmaName = rows.some((row) => row.dharmaName.trim() && !row.name.trim());
+  const targetFamily = families.find((family) => family.id === targetId);
   const targets = families.filter((family) => operation !== 'merge' || family.id !== sourceId);
   const canSubmit = operation === 'add-family' ? Boolean(address.trim())
     : operation === 'add-member' ? Boolean(targetId && namedRows.length > 0 && !hasOrphanDharmaName)
@@ -32,14 +33,14 @@ export function FamilyOperationDialog({ operation, families, selectedIds, target
     : operation === 'move' ? selectedIds.length > 0 && Boolean(targetId) && families.some((family) => family.id !== targetId && family.members.some((member) => selectedIds.includes(member.id)))
     : selectedIds.length > 0;
   return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}><DialogContent className="family-operation-dialog" showCloseButton={!saving} aria-describedby={undefined}>
-    <DialogHeader><DialogTitle>{titles[operation]}</DialogTitle></DialogHeader>
+    <DialogHeader><DialogTitle>{titles[operation]}</DialogTitle>{operation === 'add-member' && targetFamily && <p className="family-operation-context">{targetFamily.address}</p>}</DialogHeader>
     <form className="family-operation-form" onSubmit={(event) => { event.preventDefault(); if (canSubmit && !saving) onSubmit({ address, members: namedRows, sourceId, targetId }); }}>
       <div className="family-operation-body">
       <fieldset disabled={saving} className="family-operation-fields">
         {(operation === 'add-family' || operation === 'split') && <Label>Địa chỉ gia đình mới<Input required value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Ví dụ: 12 Lê Lợi" /></Label>}
         {operation === 'add-member' && <MemberRowsEditor rows={rows} onChange={setRows} />}
         {operation === 'merge' && <Label>Gia đình nguồn để gộp<select value={sourceId} onChange={(event) => { setSourceId(event.target.value); setTargetId(''); }}>{families.map((family) => <option key={family.id} value={family.id}>{family.address}</option>)}</select></Label>}
-        {['add-member', 'move', 'merge'].includes(operation) && <Label>{operation === 'merge' ? 'Gia đình đích để gộp' : 'Gia đình nhận thành viên'}<select required value={targetId} onChange={(event) => setTargetId(event.target.value)}><option value="">Chọn gia đình</option>{targets.map((family) => <option key={family.id} value={family.id}>{family.address}{!family.members.length ? ' · Đang trống' : ''}</option>)}</select></Label>}
+        {['move', 'merge'].includes(operation) && <Label>{operation === 'merge' ? 'Gia đình đích để gộp' : 'Gia đình nhận thành viên'}<select required value={targetId} onChange={(event) => setTargetId(event.target.value)}><option value="">Chọn gia đình</option>{targets.map((family) => <option key={family.id} value={family.id}>{family.address}{!family.members.length ? ' · Đang trống' : ''}</option>)}</select></Label>}
         {['move', 'split', 'archive'].includes(operation) && <ul className="family-operation-selection">{families.flatMap((family) => family.members).filter((member) => selectedIds.includes(member.id)).map((member) => <li key={member.id}>{member.fullName}</li>)}</ul>}
       </fieldset>
       </div>
