@@ -8,6 +8,7 @@ import { Button } from '@components/ui/button';
 import { isLibraryAdmin } from '@features/library/library-repository';
 import { authRepository } from '@features/auth/auth-repository';
 import { useOptionalPagodaAccess } from '@features/pagodas/pagoda-access-context';
+import { PagodaSwitcher } from '@features/pagodas/pagoda-switcher';
 import { clearActivePagodaId, removeStoredActivePagodaId } from '@features/pagodas/pagoda-client';
 import { useDashboardAccess } from '@features/auth/components/dashboard-access-context';
 import {
@@ -20,7 +21,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [libraryAdmin, setLibraryAdmin] = useState(false);
   const dashboardAccess = useDashboardAccess();
-  const activePagodaName = useOptionalPagodaAccess()?.activePagoda.name;
+  const pagodaAccess = useOptionalPagodaAccess();
+  const activePagodaName = pagodaAccess?.activePagoda.name;
   const pathname = usePathname();
   const router = useRouter();
 
@@ -88,7 +90,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         pathname={pathname}
         open={menuOpen}
         collapsed={sidebarCollapsed}
-        pagodaName={activePagodaName}
         username={dashboardAccess?.username}
         accountCaption={accountCaption}
         onToggleCollapsed={() => setSidebarCollapsed((collapsed) => !collapsed)}
@@ -98,7 +99,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <div className="workspace">
         <header className="topbar">
           <Button className="menu-button" variant="secondary" size="icon" type="button" aria-label="Mở điều hướng" onClick={() => setMenuOpen((open) => !open)}><Menu /></Button>
-          <p className="topbar-title">{activePagodaName}</p>
+          {activePagodaName && <div className="topbar-pagoda"><span className="topbar-pagoda-mark" aria-hidden="true">{activePagodaName.charAt(0).toUpperCase()}</span><div><b>{activePagodaName}</b><small>Chùa đang quản trị</small></div></div>}
+          {pagodaAccess && pagodaAccess.pagodas.length > 1 && <PagodaSwitcher />}
         </header>
         <main id="main-content">{children}</main>
       </div>

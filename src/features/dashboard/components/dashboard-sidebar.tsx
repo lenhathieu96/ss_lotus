@@ -25,7 +25,6 @@ type SidebarProps = Readonly<{
   pathname: string;
   open: boolean;
   collapsed: boolean;
-  pagodaName?: string;
   username?: string;
   accountCaption?: string;
   onToggleCollapsed: () => void;
@@ -34,7 +33,7 @@ type SidebarProps = Readonly<{
 }>;
 
 export function DashboardSidebar({
-  groups, pathname, open, collapsed, pagodaName, username, accountCaption,
+  groups, pathname, open, collapsed, username, accountCaption,
   onToggleCollapsed, onNavigate, onSignOut,
 }: SidebarProps) {
   const className = `sidebar${open ? ' open' : ''}${collapsed ? ' collapsed' : ''}`;
@@ -48,7 +47,6 @@ export function DashboardSidebar({
           {collapsed ? <ChevronRight aria-hidden="true" /> : <ChevronLeft aria-hidden="true" />}
         </Button>
       </div>
-      {pagodaName && <div className="sidebar-pagoda"><span className="sidebar-pagoda-mark" aria-hidden="true">{pagodaName.charAt(0).toUpperCase()}</span><div><b>{pagodaName}</b><small>Chùa đang quản trị</small></div></div>}
       <nav>
         {groups.map((group) => (
           <div className="sidebar-group" key={group.label}>
