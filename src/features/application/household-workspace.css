@@ -35,9 +35,9 @@
 .household-table-footer > span:last-child { display:inline-flex; align-items:center; gap:var(--action-gap); }
 .household-table-footer > span:last-child > svg { flex:none; width:16px; height:16px; }
 .household-search-empty { padding:var(--space-9) var(--panel-padding); text-align:center; color:var(--muted-foreground); }
-.household-back-to-search { display:inline-flex; align-items:center; gap:8px; color:var(--primary); text-decoration:none; margin-bottom:18px; font-size:14px; }
+.household-back-to-search { display:inline-flex; align-items:center; gap:8px; color:var(--primary); text-decoration:none; margin-bottom:0; padding:4px 0; height:auto; min-height:0; font-size:14px; }
 .household-create-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--panel-padding); }
-.household-editor-intro { display:flex; gap:14px; align-items:center; margin:24px 0; }.household-editor-intro > span { background:#edf4ef; border:1px solid #cddfd2; color:var(--primary); border-radius:50%; padding:12px; }.household-editor-intro h2 { font-size:21px; margin:0; }
+.household-editor-intro { display:flex; gap:14px; align-items:center; margin:8px 0 16px; }.household-editor-intro > span { background:#edf4ef; border:1px solid #cddfd2; color:var(--primary); border-radius:50%; padding:12px; }.household-editor-intro h2 { font-size:21px; margin:0; }
 .household-back-link { display:inline-block; margin-bottom:20px; color:var(--primary); text-decoration:none; }
 .family-workspace-heading h2 { margin:6px 0; font-size:24px; }.family-workspace-heading > p:last-child { font-size:13px; }
 .family-card-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }

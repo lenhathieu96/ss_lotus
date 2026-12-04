@@ -143,7 +143,7 @@ body {
 .drag-handle { cursor: grab; }
 .icon-button.danger { color: #9a403a; }
 .empty-members { padding: 1.25rem; color: var(--destructive) !important; font-style: italic; }
-.editor-footer { position: fixed; z-index: var(--layer-sticky); right: 0; bottom: 0; left: 250px; display: flex; align-items: center; justify-content: space-between; gap: var(--field-group-gap); padding: var(--space-3) var(--section-gap); background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -3px 14px #19352a0d; }
+.editor-footer { position: fixed; z-index: var(--layer-sticky); right: 0; bottom: 0; left: 236px; display: flex; align-items: center; justify-content: space-between; gap: var(--field-group-gap); padding: var(--space-3) var(--section-gap); background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -3px 14px #19352a0d; }
 .editor-footer > div { display: flex; gap: .75rem; }
 .text-button { color: #426054; background: transparent; }
 .schedule-form { display: grid; gap: var(--field-group-gap); }
@@ -206,10 +206,6 @@ body {
 .household-history-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; }
 .household-history-card > div { display: grid; gap: .3rem; }
 .household-history-card small { color: var(--muted-foreground); }
-.household-action-dock { position: fixed; z-index: var(--layer-dock); right: 0; bottom: 0; left: 250px; display: flex; align-items: center; justify-content: space-between; gap: var(--field-group-gap); padding: var(--space-3) var(--section-gap); background: #fffffff5; border-top: 1px solid var(--border); box-shadow: var(--shadow-floating); backdrop-filter: blur(12px); }
-.household-action-dock-status { display: grid; gap: .15rem; }
-.household-action-dock-status span { color: var(--muted-foreground); font-size: .82rem; }
-.household-action-dock-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--action-gap); }
 .wellbeing-dialog { grid-template-rows: auto minmax(0, 1fr) auto; width: min(100%, 900px); max-width: calc(100vw - 2rem); height: min(860px, calc(100dvh - 2rem)); padding: 0; overflow: hidden; }
 .wellbeing-dialog [data-slot="dialog-header"] { padding: var(--panel-padding) var(--panel-padding) 0; }
 .wellbeing-dialog [data-slot="dialog-header"] p { margin: 0; color: var(--muted-foreground); }
