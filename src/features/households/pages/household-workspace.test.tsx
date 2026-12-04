@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { searchHouseholds } from '../household-repository';
@@ -25,6 +25,26 @@ describe('HouseholdWorkspace', () => {
 
     expect(screen.getByRole('button', { name: 'Tìm kiếm' })).toBeVisible();
     expect(screen.queryByRole('navigation', { name: 'Đường dẫn' })).not.toBeInTheDocument();
+  });
+
+  it('fills the family for a new member automatically, preferring an explicit choice', async () => {
+    const user = userEvent.setup();
+    render(<HouseholdWorkspace />);
+    await user.click(screen.getByRole('button', { name: 'Thêm hộ' }));
+    await user.type(screen.getByRole('textbox', { name: 'Địa chỉ gia đình' }), '12 Lê Lợi');
+    await user.click(screen.getByRole('button', { name: 'Thêm gia đình' }));
+
+    expect(screen.getByRole('combobox', { name: /Gia đình/ })).toHaveTextContent(/12 lê lợi/i);
+
+    await user.type(screen.getByRole('textbox', { name: 'Thành viên' }), 'Lê An');
+    await user.click(screen.getByRole('button', { name: 'Thêm thành viên' }));
+
+    expect(within(screen.getByRole('article')).getByText('Lê An')).toBeVisible();
+
+    await user.type(screen.getByRole('textbox', { name: 'Địa chỉ gia đình' }), '5 Trần Phú');
+    await user.click(screen.getByRole('button', { name: 'Thêm gia đình' }));
+
+    expect(screen.getByRole('combobox', { name: /Gia đình/ })).toHaveTextContent(/5 trần phú/i);
   });
 
   it('starts with search and hides creation fields until requested', async () => {
