@@ -43,27 +43,20 @@ export const loadServerAuthBootstrap = cache(async (): Promise<ServerAuthBootstr
   if (typeof claims?.sub !== 'string') return { kind: 'unauthenticated' };
 
   const userId = claims.sub;
-  const [{ data: pagodasData, error: pagodasError }, { data: adminData, error: adminError }] = await Promise.all([
-    supabase.rpc('list_my_pagodas'),
-    supabase.rpc('is_admin'),
-  ]);
-
-  if (pagodasError) {
-    if (isAuthenticationFailure(pagodasError)) return { kind: 'unauthenticated' };
-    if (isPermissionFailure(pagodasError)) return { kind: 'empty-access' };
-    return { kind: 'error' };
-  }
-  if (adminError) {
-    if (isAuthenticationFailure(adminError)) return { kind: 'unauthenticated' };
-    if (isPermissionFailure(adminError)) return { kind: 'empty-access' };
+  // One RPC returns the admin flag and pagodas to save a database round trip.
+  const { data, error } = await supabase.rpc('get_auth_bootstrap');
+  if (error) {
+    if (isAuthenticationFailure(error)) return { kind: 'unauthenticated' };
+    if (isPermissionFailure(error)) return { kind: 'empty-access' };
     return { kind: 'error' };
   }
 
-  const pagodas = (pagodasData ?? []) as PagodaAccess[];
+  const payload = (data ?? {}) as { isAdmin?: unknown; pagodas?: unknown };
+  const pagodas = (Array.isArray(payload.pagodas) ? payload.pagodas : []) as PagodaAccess[];
   const cookieStore = await cookies();
   const preferredId = activePagodaPreferenceValue(cookieStore.get(activePagodaPreferenceKey(userId))?.value);
   const activePagoda = selectActivePagoda(pagodas, preferredId);
   if (!activePagoda) return { kind: 'empty-access' };
 
-  return { kind: 'ready', userId, username: usernameFromClaims(claims), pagodas, activePagoda, isLibraryAdmin: adminData === true };
+  return { kind: 'ready', userId, username: usernameFromClaims(claims), pagodas, activePagoda, isLibraryAdmin: payload.isAdmin === true };
 });
