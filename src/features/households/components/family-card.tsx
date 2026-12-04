@@ -6,6 +6,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, Users } from 'lucide-react';
 import type { Family, Member } from '../household-repository';
 import { Button } from '@components/ui/button';
+import { toDisplayName } from '@lib/utils';
 
 interface FamilyCardProps {
   family: Family;
@@ -21,9 +22,9 @@ function SortableMember({ member, selected, head, disabled, onSelect }: {
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: member.id, disabled });
   return <li ref={setNodeRef} className={`member-row${selected ? ' is-selected' : ''}`} style={{ transform: CSS.Transform.toString(transform), transition }}>
-    <Button className="drag-handle" variant="ghost" size="icon-sm" type="button" disabled={disabled} aria-label={`Di chuyển ${member.fullName}`} {...attributes} {...listeners}><GripVertical aria-hidden="true" /></Button>
-    {onSelect && <input type="checkbox" className="member-select" checked={selected} disabled={disabled} onChange={onSelect} aria-label={`Chọn ${member.fullName}`} />}
-    <div className="member-info"><strong>{member.fullName}{head && <span className="member-head-badge">Chủ hộ</span>}</strong><div className="member-details"><span>Pháp danh: {member.dharmaName || 'Chưa có'}</span><span>Năm sinh: {member.yearOfBirth ?? 'Chưa có'}</span></div></div>
+    <Button className="drag-handle" variant="ghost" size="icon-sm" type="button" disabled={disabled} aria-label={`Di chuyển ${toDisplayName(member.fullName)}`} {...attributes} {...listeners}><GripVertical aria-hidden="true" /></Button>
+    {onSelect && <input type="checkbox" className="member-select" checked={selected} disabled={disabled} onChange={onSelect} aria-label={`Chọn ${toDisplayName(member.fullName)}`} />}
+    <div className="member-info"><strong>{toDisplayName(member.fullName)}{head && <span className="member-head-badge">Chủ hộ</span>}</strong><div className="member-details"><span>Pháp danh: {member.dharmaName || 'Chưa có'}</span><span>Năm sinh: {member.yearOfBirth ?? 'Chưa có'}</span></div></div>
   </li>;
 }
 
