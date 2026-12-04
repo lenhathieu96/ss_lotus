@@ -52,7 +52,7 @@ Preserve the existing 768px shell breakpoint and 780px catalog/workflow breakpoi
 
 ## Application navigation
 
-Landing pages start directly with search, metrics, or settings content. Keep the page heading accessible with `sr-only` instead of adding a large introductory hero. Place create/import/management actions beside the relevant content. Detail pages retain the household or document identity and its useful metadata.
+The landing page is the Cầu An household search; there is no overview page (`/overview` redirects to `/households`). Pages start directly with search or settings content. Keep the page heading accessible with `sr-only` instead of adding a large introductory hero. Place create/import/management actions beside the relevant content. Detail pages retain the household or document identity and its useful metadata.
 
 The application sidebar is available on all non-login screens. It may collapse to an icon rail on desktop and must retain descriptive accessible names and tooltips for each navigation item. At 768px and below, the sidebar remains a menu drawer with the existing mobile navigation; do not force a collapsed rail onto small screens.
 

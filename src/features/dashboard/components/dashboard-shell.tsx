@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode, useEffect, useState } from 'react';
-import { BookOpen, ChevronLeft, Flower2, Home, House, LogIn, LogOut, Menu, Settings, Users } from 'lucide-react';
+import { BookOpen, ChevronLeft, Flower2, House, LogIn, LogOut, Menu, Settings, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@components/ui/button';
@@ -12,7 +12,6 @@ import { clearActivePagodaId, removeStoredActivePagodaId } from '@features/pagod
 import { useDashboardAccess } from '@features/auth/components/dashboard-access-context';
 
 const navigation = [
-  { to: '/overview', label: 'Tổng quan', icon: Home },
   { to: '/households', label: 'Cầu An', icon: House },
   { to: '/huong-linh', label: 'Hương linh', icon: Flower2 },
   { to: '/settings', label: 'Cài đặt', icon: Settings },

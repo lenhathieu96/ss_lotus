@@ -70,9 +70,9 @@ describe('DashboardShell', () => {
     const primaryNavigation = within(screen.getByLabelText('Điều hướng chính'));
 
     expect(primaryNavigation.getByRole('button', { name: 'Thu gọn điều hướng' })).toBeVisible();
-    expect(primaryNavigation.getByRole('link', { name: 'Tổng quan' })).toHaveAttribute('href', '/overview');
+    expect(primaryNavigation.queryByRole('link', { name: 'Tổng quan' })).not.toBeInTheDocument();
     expect(primaryNavigation.getByRole('link', { name: 'Cầu An' })).toHaveAttribute('href', '/households');
     expect(primaryNavigation.getByRole('link', { name: 'Thư viện' })).toHaveAttribute('href', '/thu-vien');
-    expect(screen.getByLabelText('Điều hướng di động')).toHaveClass('has-five-items');
+    expect(screen.getByLabelText('Điều hướng di động')).not.toHaveClass('has-five-items');
   });
 });

@@ -37,6 +37,7 @@ Hương linh death dates use a separate yearless `LunarDayMonth` contract: `day`
 
 ## Routes
 
+- `/`, `/overview`: redirect to `/households`. Cầu An search is the landing page; there is no overview page.
 - `/households`: Cầu An search and multi-family household creation.
 - `/households/[householdId]`: canonical household workspace, family/member editing, linked Hương linh/Cầu siêu history, and a household-wide Cầu An booking dock.
 - `/huong-linh`: active-pagoda search, create/import, association management, lunar date of death, and Cầu siêu history/actions.
