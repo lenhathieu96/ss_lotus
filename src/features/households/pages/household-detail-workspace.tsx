@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { CalendarPlus, Clock, Merge, Plus, RotateCcw, Save } from 'lucide-react';
 import { Button } from '@components/ui/button';
 import { Card } from '@components/ui/card';
+import { Breadcrumb } from '@components/layout/breadcrumb';
 import { formatLunarDayMonth, formatSolarAsLunar } from '@features/calendar/lunar-date-domain';
 import { toDisplayName } from '@lib/utils';
 import { createMemorialRegistration, bookHouseholdWellbeingSlot } from '@features/prayer/prayer-repository';
@@ -101,7 +102,7 @@ export function HouseholdDetailWorkspace({ householdId }: { householdId: string 
   const deceasedPeople = household.families.flatMap((family) => family.deceasedPeople ?? []);
 
   return <section className="page household-detail-page">
-    <Link className="household-back-link" href="/households">← Trở lại kết quả tìm kiếm</Link>
+    <Breadcrumb items={[{ label: 'Cầu An', href: '/households' }, { label: `Hộ #${household.businessNumber}` }]} />
     <section className="household-detail-header" aria-label="Hồ sơ hộ gia đình">
       <div className="household-identity">
         <span className="household-code-badge" aria-hidden="true">#{household.businessNumber}</span>

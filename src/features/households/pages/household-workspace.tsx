@@ -4,7 +4,7 @@ import { DndContext, DragEndEvent, KeyboardSensor, PointerSensor, closestCenter,
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { FormEvent, useReducer, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, CalendarDays, Plus, Printer, Save, Search, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, Plus, Printer, Save, Search, X } from 'lucide-react';
 import { FamilyCard } from '../components/family-card';
 import { Member } from '../household-repository';
 import { createDraftHousehold, householdReducer } from '../household-repository';
@@ -13,6 +13,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Button } from '@components/ui/button';
 import { Input } from '@components/ui/input';
 import { Label } from '@components/ui/label';
+import { Breadcrumb } from '@components/layout/breadcrumb';
 import { PageHeader } from '@components/layout/page-header';
 import { toDisplayName } from '@lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui/select';
@@ -112,7 +113,7 @@ export function HouseholdWorkspace() {
 
   return <section className="page household-page">
     {creating ? <h1 className="sr-only">Cầu An</h1> : <PageHeader title="Cầu An" actions={<><span className="season-pill"><CalendarDays aria-hidden="true" />Mùng 1 – 15 tháng Giêng</span><Button type="button" onClick={() => setCreating(true)}><Plus aria-hidden="true" />{household ? 'Tiếp tục bản nháp' : 'Thêm hộ'}</Button></>} />}
-    {creating ? <Button type="button" variant="ghost" className="household-back-to-search" onClick={() => setCreating(false)}><ArrowLeft aria-hidden="true" /> Quay lại tra cứu</Button> : <>
+    {creating ? <Breadcrumb items={[{ label: 'Cầu An', onSelect: () => setCreating(false) }, { label: 'Thêm hộ mới' }]} /> : <>
       <section className="household-search-panel" aria-label="Tìm hộ gia đình">
         <form role="search" onSubmit={(event) => void findHouseholds(event)}>
           <Label className="sr-only" htmlFor="household-query">Mã hộ, mã gia đình, họ tên, pháp danh hoặc địa chỉ</Label>
@@ -136,7 +137,6 @@ export function HouseholdWorkspace() {
     {creating && <>
     {error && <p className="notice" role="alert">{error}</p>}
     <div className="household-create-layout"><div>
-    <div className="household-editor-intro"><span>01</span><div><h2>Thông tin các gia đình</h2><p>Mỗi gia đình có địa chỉ và danh sách thành viên riêng.</p></div></div>
     <section className="household-actions" aria-label="Thêm dữ liệu hộ gia đình">
       <form onSubmit={addFamily}><Label className="form-field">Địa chỉ gia đình<Input value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Ví dụ: 12 Lê Lợi" required /></Label><Button type="submit"><Plus aria-hidden="true" /> Thêm gia đình</Button></form>
       {household && <form onSubmit={addMember}><Label className="form-field">Thành viên<Input value={memberName} onChange={(event) => setMemberName(event.target.value)} placeholder="Họ và tên" required /></Label><div className="form-field"><Label id="family-select-label">Gia đình</Label><Select value={selectedFamilyId} onValueChange={setSelectedFamilyId} required><SelectTrigger aria-labelledby="family-select-label"><SelectValue placeholder="Chọn gia đình" /></SelectTrigger><SelectContent>{household.families.map((family) => <SelectItem key={family.id} value={family.id}>{family.address}</SelectItem>)}</SelectContent></Select></div><Button type="submit"><Plus aria-hidden="true" /> Thêm thành viên</Button></form>}

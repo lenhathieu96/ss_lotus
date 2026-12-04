@@ -125,4 +125,13 @@ describe('HouseholdDetailWorkspace', () => {
     expect(screen.queryByRole('article', { name: 'Địa chỉ A' })).not.toBeInTheDocument();
     expect(screen.getByText('Hộ này chưa có hương linh liên kết.')).toBeVisible();
   });
+
+  it('shows a breadcrumb back to Cầu An with the household code as the current page', async () => {
+    render(<HouseholdDetailWorkspace householdId="household-1" />);
+    await screen.findByRole('heading', { name: 'Chủ hộ: Thành Viên A' });
+    const path = within(screen.getByRole('navigation', { name: 'Đường dẫn' }));
+
+    expect(path.getByRole('link', { name: 'Cầu An' })).toHaveAttribute('href', '/households');
+    expect(path.getByText('Hộ #12')).toHaveAttribute('aria-current', 'page');
+  });
 });

@@ -14,6 +14,19 @@ vi.mock('../household-repository', async (importOriginal) => ({
 beforeEach(() => { vi.clearAllMocks(); });
 
 describe('HouseholdWorkspace', () => {
+  it('shows a breadcrumb while creating and returns to the search from it', async () => {
+    const user = userEvent.setup();
+    render(<HouseholdWorkspace />);
+    expect(screen.queryByRole('navigation', { name: 'Đường dẫn' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Thêm hộ' }));
+    expect(screen.getByText('Thêm hộ mới', { selector: '[aria-current="page"]' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Cầu An' }));
+
+    expect(screen.getByRole('button', { name: 'Tìm kiếm' })).toBeVisible();
+    expect(screen.queryByRole('navigation', { name: 'Đường dẫn' })).not.toBeInTheDocument();
+  });
+
   it('starts with search and hides creation fields until requested', async () => {
     const user = userEvent.setup();
     render(<HouseholdWorkspace />);
