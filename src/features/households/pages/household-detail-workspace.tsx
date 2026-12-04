@@ -16,13 +16,12 @@ import { FamilyOperationDialog, type FamilyOperation, type FamilyOperationValues
 import { FamilyCard } from '../components/family-card';
 import { HouseholdSelectionBar } from '../components/household-selection-bar';
 import { WellbeingBookingDialog } from '../components/wellbeing-booking-dialog';
-import { createDraftHousehold, getHouseholdWorkspace, householdReducer, type Household, type Member, saveHouseholdWorkspace } from '../household-repository';
+import { createDraftHousehold, getHouseholdWorkspace, householdReducer, type Household, membersFromDrafts, saveHouseholdWorkspace } from '../household-repository';
 
 function PrayerHistory({ history }: { history: Array<{ date: string; period: 'morning' | 'afternoon' | 'evening' }> }) {
   if (!history.length) return <small className="prayer-history-empty">Chưa có đăng ký</small>;
   return <ul className="prayer-history">{history.map((entry, index) => <li key={`${entry.date}-${index}`}>{formatSolarAsLunar(entry.date)} · {({ morning: 'Sáng', afternoon: 'Chiều', evening: 'Tối' })[entry.period]}</li>)}</ul>;
 }
-function nextMemberId() { return `member-${crypto.randomUUID()}`; }
 
 export function HouseholdDetailWorkspace({ householdId }: { householdId: string }) {
   const [state, dispatch] = useReducer(householdReducer, undefined, createDraftHousehold);
@@ -72,12 +71,9 @@ export function HouseholdDetailWorkspace({ householdId }: { householdId: string 
   }
   function applyOperation(values: FamilyOperationValues) {
     if (!household || saving) return;
-    const { address, name, dharmaName, yearOfBirth, sourceId, targetId } = values;
+    const { address, members, sourceId, targetId } = values;
     if (operation === 'add-family') dispatch({ type: 'family-added', address });
-    if (operation === 'add-member') {
-      const member: Member = { id: nextMemberId(), fullName: name, dharmaName, yearOfBirth };
-      dispatch({ type: 'member-added', familyId: targetId, member });
-    }
+    if (operation === 'add-member') for (const member of membersFromDrafts(members)) dispatch({ type: 'member-added', familyId: targetId, member });
     if (operation === 'merge') dispatch({ type: 'families-merged', sourceFamilyId: sourceId, targetFamilyId: targetId });
     if (operation === 'split' && selectedIds.length === 1) dispatch({ type: 'family-split', sourceFamilyId: sourceId, memberId: selectedIds[0], address, familyId: `family-${crypto.randomUUID()}` });
     if (operation === 'move' || operation === 'archive') {

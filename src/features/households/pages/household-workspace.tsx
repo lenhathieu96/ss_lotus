@@ -7,9 +7,8 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, CalendarDays, Plus, Printer, Save, Search, X } from 'lucide-react';
 import { FamilyCard } from '../components/family-card';
 import { FamilyOperationDialog, type FamilyOperationValues } from '../components/family-operation-dialog';
-import { Member } from '../household-repository';
 import { createDraftHousehold, householdReducer } from '../household-repository';
-import { createHousehold, searchHouseholds } from '../household-repository';
+import { createHousehold, membersFromDrafts, searchHouseholds } from '../household-repository';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@components/ui/alert-dialog';
 import { Button } from '@components/ui/button';
 import { Input } from '@components/ui/input';
@@ -20,8 +19,6 @@ import { toDisplayName } from '@lib/utils';
 
 // Wait for a pause in typing before querying; each search is a database round trip.
 const SEARCH_DEBOUNCE_MS = 350;
-
-function nextMemberId() { return `member-${crypto.randomUUID()}`; }
 
 export function HouseholdWorkspace() {
   const router = useRouter();
@@ -43,11 +40,7 @@ export function HouseholdWorkspace() {
 
   function applyOperation(values: FamilyOperationValues) {
     if (operation === 'add-family') dispatch({ type: 'family-added', address: values.address });
-    if (operation === 'add-member') {
-      const dharmaName = values.dharmaName.trim();
-      const member: Member = { id: nextMemberId(), fullName: values.name, ...(dharmaName ? { dharmaName } : {}), ...(values.yearOfBirth ? { yearOfBirth: values.yearOfBirth } : {}) };
-      dispatch({ type: 'member-added', familyId: values.targetId, member });
-    }
+    if (operation === 'add-member') for (const member of membersFromDrafts(values.members)) dispatch({ type: 'member-added', familyId: values.targetId, member });
     setError(null);
     setOperation(null);
   }

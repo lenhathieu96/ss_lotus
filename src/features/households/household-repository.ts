@@ -67,6 +67,29 @@ export interface HouseholdEditorState {
 }
 
 export function normalizeUppercase(value: string): string { return value.trim().toLocaleUpperCase('vi-VN'); }
+export interface MemberDraft { name: string; dharmaName: string }
+
+/**
+ * Splits pasted text into member drafts, one per non-empty line. A tab (spreadsheet cell)
+ * or a comma separates the full name from the optional dharma name.
+ */
+export function parseMemberLines(text: string): MemberDraft[] {
+  return text.split(/\r?\n/).flatMap((line) => {
+    if (!line.trim()) return [];
+    const separator = line.includes('\t') ? '\t' : ',';
+    const [name = '', ...rest] = line.split(separator);
+    return [{ name: name.trim(), dharmaName: rest.join(' ').trim() }];
+  });
+}
+/** Turns member drafts into members with fresh client ids; blank dharma names are omitted. */
+export function membersFromDrafts(drafts: MemberDraft[]): Member[] {
+  return drafts.map((draft) => ({
+    id: `member-${crypto.randomUUID()}`,
+    fullName: draft.name,
+    ...(draft.dharmaName.trim() ? { dharmaName: draft.dharmaName.trim() } : {}),
+  }));
+}
+
 export function hasEmptyFamily(household: Household | null): boolean { return household?.families.some((family) => family.members.length === 0) ?? false; }
 export function allowedPeriods(_type: PrayerType): CeremonyPeriod[] { return ['morning', 'afternoon', 'evening']; }
 export function isFutureOrToday(date: Date, today = new Date()): boolean {

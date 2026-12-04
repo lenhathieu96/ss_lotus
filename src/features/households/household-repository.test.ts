@@ -4,7 +4,7 @@ const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('@data/network/supabase/browser-client', () => ({ supabase: { rpc } }));
 vi.mock('@features/pagodas/pagoda-client', () => ({ activePagodaId: () => 'pagoda-1' }));
 
-import { createDraftHousehold, getHouseholdWorkspace, householdReducer } from './household-repository';
+import { createDraftHousehold, getHouseholdWorkspace, householdReducer, parseMemberLines } from './household-repository';
 
 describe('household repository', () => {
   beforeEach(() => rpc.mockReset());
@@ -57,4 +57,26 @@ describe('householdReducer', () => {
     expect(reordered.household?.families[0].members.map((member) => member.id)).toEqual(['m-2', 'm-1']);
   });
 
+});
+
+describe('parseMemberLines', () => {
+  it('reads one member per line with an optional dharma name after a tab or comma', () => {
+    expect(parseMemberLines('Lê An\tTịnh Tâm\nLê Bình, Diệu Hạnh\nLê Cường')).toEqual([
+      { name: 'Lê An', dharmaName: 'Tịnh Tâm' },
+      { name: 'Lê Bình', dharmaName: 'Diệu Hạnh' },
+      { name: 'Lê Cường', dharmaName: '' },
+    ]);
+  });
+
+  it('ignores blank lines, trims cells and accepts Windows line endings', () => {
+    expect(parseMemberLines('  Lê An  \r\n\r\n   \r\nLê Bình\t \r\n')).toEqual([
+      { name: 'Lê An', dharmaName: '' },
+      { name: 'Lê Bình', dharmaName: '' },
+    ]);
+  });
+
+  it('returns nothing for empty text', () => {
+    expect(parseMemberLines('')).toEqual([]);
+    expect(parseMemberLines('\n \n')).toEqual([]);
+  });
 });
