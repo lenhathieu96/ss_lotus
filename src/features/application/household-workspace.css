@@ -154,7 +154,6 @@
 .household-create-layout .family-grid { grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); align-items:start; }
 .family-card-heading { align-items:center; }
 .family-card header > .family-card-heading { flex:1 1 auto; width:100%; }
-.family-operation-context { margin:4px 0 0; color:var(--muted-foreground); font-size:14px; font-weight:700; }
 
 /* Families sit side by side so a member can be dragged to another family without scrolling away.
    Each member list scrolls inside its card, which also lets the drag auto-scroll. */

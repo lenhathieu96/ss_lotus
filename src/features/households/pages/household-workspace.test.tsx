@@ -40,8 +40,8 @@ describe('HouseholdWorkspace', () => {
     }
 
     await user.click(screen.getByRole('button', { name: 'Thêm thành viên vào 12 LÊ LỢI' }));
-    const first = within(screen.getByRole('dialog', { name: 'Thêm thành viên' }));
-    expect(first.getByText('12 LÊ LỢI')).toBeVisible();
+    const first = within(screen.getByRole('dialog', { name: /^Thêm thành viên cho gia đình/ }));
+    expect(screen.getByRole('dialog', { name: 'Thêm thành viên cho gia đình 12 LÊ LỢI' })).toBeVisible();
     expect(first.queryByLabelText('Gia đình nhận thành viên')).not.toBeInTheDocument();
     await user.type(first.getByLabelText('Họ và tên (dòng 1)'), 'Lê An');
     await user.click(first.getByRole('button', { name: 'Xác nhận' }));
@@ -49,8 +49,8 @@ describe('HouseholdWorkspace', () => {
     expect(within(screen.getByRole('article', { name: '12 LÊ LỢI' })).getByText('Pháp danh: Chưa có')).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Thêm thành viên vào 5 TRẦN PHÚ' }));
-    const second = within(screen.getByRole('dialog', { name: 'Thêm thành viên' }));
-    expect(second.getByText('5 TRẦN PHÚ')).toBeVisible();
+    const second = within(screen.getByRole('dialog', { name: /^Thêm thành viên cho gia đình/ }));
+    expect(screen.getByRole('dialog', { name: 'Thêm thành viên cho gia đình 5 TRẦN PHÚ' })).toBeVisible();
     await user.type(second.getByLabelText('Họ và tên (dòng 1)'), 'Lê Bình');
     await user.type(second.getByLabelText('Pháp danh (dòng 1)'), 'Tịnh Tâm');
     await user.click(second.getByRole('button', { name: 'Xác nhận' }));
@@ -66,7 +66,7 @@ describe('HouseholdWorkspace', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Xác nhận' }));
 
     await user.click(screen.getByRole('button', { name: /^Thêm thành viên vào/ }));
-    const dialog = within(screen.getByRole('dialog', { name: 'Thêm thành viên' }));
+    const dialog = within(screen.getByRole('dialog', { name: /^Thêm thành viên cho gia đình/ }));
     await user.type(dialog.getByLabelText('Họ và tên (dòng 1)'), 'Lê An{Enter}Tịnh Tâm{Enter}');
     expect(dialog.getAllByRole('textbox', { name: /^Họ và tên \(dòng/ })).toHaveLength(5);
     await user.type(dialog.getByLabelText('Họ và tên (dòng 2)'), 'Lê Bình');

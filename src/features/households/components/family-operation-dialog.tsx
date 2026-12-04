@@ -33,7 +33,7 @@ export function FamilyOperationDialog({ operation, families, selectedIds, target
     : operation === 'move' ? selectedIds.length > 0 && Boolean(targetId) && families.some((family) => family.id !== targetId && family.members.some((member) => selectedIds.includes(member.id)))
     : selectedIds.length > 0;
   return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}><DialogContent className="family-operation-dialog" showCloseButton={!saving} aria-describedby={undefined}>
-    <DialogHeader><DialogTitle>{titles[operation]}</DialogTitle>{operation === 'add-member' && targetFamily && <p className="family-operation-context">{targetFamily.address}</p>}</DialogHeader>
+    <DialogHeader><DialogTitle>{operation === 'add-member' && targetFamily ? `${titles[operation]} cho gia đình ${targetFamily.address}` : titles[operation]}</DialogTitle></DialogHeader>
     <form className="family-operation-form" onSubmit={(event) => { event.preventDefault(); if (canSubmit && !saving) onSubmit({ address, members: namedRows, sourceId, targetId }); }}>
       <div className="family-operation-body">
       <fieldset disabled={saving} className="family-operation-fields">
