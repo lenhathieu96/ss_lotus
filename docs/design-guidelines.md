@@ -25,6 +25,10 @@ Do not add a dark mode, replace Mulish with a shadcn preset font, or substitute 
 
 Use the semantic token role rather than a new literal where it applies: `--field-label-gap`, `--field-group-gap`, `--action-gap`, `--panel-padding`, `--section-gap`, `--page-padding`, and dialog/footer tokens. Tailwind utilities such as `p-panel`, `p-dialog`, `gap-action`, and `gap-field-group` are bridges to the same values. Do not override Tailwind's global `--spacing`: it would also alter sizing utilities. Keep the existing literal breakpoints (768/780/1000px), PDF/reader dimensions, grid minimums, sidebar widths, and measured dock offsets as feature geometry rather than design-scale tokens.
 
+## Logo
+
+The brand mark is the "Tử kim" lotus seal (`src/components/brand/lotus-seal.tsx`): cream disc, deep-green and gold rings, green leaves, aubergine petals and a gold-lit core. Use `LotusSeal` for brand placements (sidebar, login, public header) and `src/app/icon.svg` for the favicon. `LotusIcon` is the one-colour outline for watermarks. The seal's aubergine and gold values are artwork, not UI tokens: do not use plum in buttons, badges or text. Next to the "SS Lotus" wordmark the seal is `aria-hidden`; pass `title` only where it is the sole brand text.
+
 ## Component use
 
 Use the existing primitives when their semantic role fits:

@@ -71,6 +71,8 @@ body {
 .sidebar { display: flex; flex: 0 0 auto; flex-direction: column; width: 250px; height: 100dvh; padding: 1.5rem 1rem; overflow: hidden; color: #eaf2ed; background: var(--deep-green); border-radius: 0 var(--radius-panel) var(--radius-panel) 0; transition: width .2s ease-out, padding .2s ease-out; }
 .sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .brand { display: flex; align-items: center; gap: .65rem; color: #e9cf9a; font-size: 1.3rem; }
+.brand-seal { width: 36px; height: 36px; flex: none; filter: drop-shadow(0 2px 6px #0000004d); }
+.auth-seal { width: 64px; height: 64px; margin: 0 auto; }
 .sidebar-collapse-toggle { color: #e9cf9a; }
 .sidebar-caption { margin: .4rem 0 2rem; color: #b9cbc1; font-size: .85rem; }
 .sidebar nav { display: grid; gap: .35rem; }
