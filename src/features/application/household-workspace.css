@@ -36,13 +36,7 @@
 .household-table-footer > span:last-child > svg { flex:none; width:16px; height:16px; }
 .household-search-empty { padding:var(--space-9) var(--panel-padding); text-align:center; color:var(--muted-foreground); }
 .household-back-to-search { display:inline-flex; align-items:center; gap:8px; color:var(--primary); text-decoration:none; margin-bottom:18px; font-size:14px; }
-.household-create-layout { display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:var(--panel-padding); }
-.household-summary { padding:var(--panel-padding); border:1px solid var(--border); border-radius:14px; background:white; align-self:start; }
-.household-summary h2 { margin:8px 0 20px; font-size:20px; }
-.household-summary-counts { display:grid; grid-template-columns:1fr 1fr; padding:16px 0; border-block:1px solid var(--border); }
-.household-summary-counts > div { display:grid; gap:6px; }.household-summary-counts strong { font-size:30px; color:var(--primary); }.household-summary-counts span { font-size:13px; color:var(--muted-foreground); }
-.household-summary-number { display:flex; gap:12px; margin:22px 0; font-size:13px; }.household-summary-number svg { width:22px; flex:none; color:var(--primary); }
-.household-summary-note { font-size:12px; }
+.household-create-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--panel-padding); }
 .household-editor-intro { display:flex; gap:14px; align-items:center; margin:24px 0; }.household-editor-intro > span { background:#edf4ef; border:1px solid #cddfd2; color:var(--primary); border-radius:50%; padding:12px; }.household-editor-intro h2 { font-size:21px; margin:0; }
 .household-back-link { display:inline-block; margin-bottom:20px; color:var(--primary); text-decoration:none; }
 .family-workspace-heading h2 { margin:6px 0; font-size:24px; }.family-workspace-heading > p:last-child { font-size:13px; }
