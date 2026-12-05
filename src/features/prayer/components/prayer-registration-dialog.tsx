@@ -22,10 +22,12 @@ export function PrayerRegistrationDialog({ title, onClose, onSubmit }: { title: 
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Không thể lưu đăng ký.'); }
     finally { setSaving(false); }
   }
-  return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}><DialogContent className="prayer-dialog" showCloseButton={false}><DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader><form onSubmit={(event) => void submit(event)}>
+  return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}><DialogContent className="prayer-dialog" showCloseButton={false}><DialogHeader><DialogTitle className="prayer-dialog-title">{title}</DialogTitle></DialogHeader><form onSubmit={(event) => void submit(event)}>
+    <div className="prayer-dialog-body">
     <LunarDatePicker label="Ngày lễ (âm lịch)" value={date} minDate={getVietnamToday()} onChange={setDate} required />
     <fieldset className="period-options"><legend>Thời khóa</legend><RadioGroup value={period} onValueChange={(value) => setPeriod(value as CeremonyPeriod)}>{(Object.entries(ceremonyPeriodLabels) as Array<[CeremonyPeriod, string]>).map(([key, label]) => <Label className="prayer-period-choice" key={key} htmlFor={`prayer-period-${key}`}><RadioGroupItem id={`prayer-period-${key}`} value={key} />{label}</Label>)}</RadioGroup></fieldset>
     {error && <p role="alert" className="notice">{error}</p>}
-    <DialogFooter><Button type="button" variant="secondary" disabled={saving} onClick={onClose}>Hủy</Button><Button type="submit" disabled={saving}>{saving ? 'Đang lưu…' : 'Xác nhận đăng ký'}</Button></DialogFooter>
+    </div>
+    <DialogFooter><Button type="button" variant="outline" disabled={saving} onClick={onClose}>Hủy</Button><Button type="submit" disabled={saving}>{saving ? 'Đang lưu…' : 'Xác nhận đăng ký'}</Button></DialogFooter>
   </form></DialogContent></Dialog>;
 }
