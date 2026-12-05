@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
+    "postinstall": "node scripts/copy-pdfjs-assets.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",
     "functions:prepare": "node scripts/library-function-release-id.mjs --write-build-info",
     "functions:check": "npm run functions:prepare && deno check --config supabase/functions/library-lifecycle/deno.json supabase/functions/library-lifecycle/index.ts && deno check --config supabase/functions/account-admin/deno.json supabase/functions/account-admin/index.ts",

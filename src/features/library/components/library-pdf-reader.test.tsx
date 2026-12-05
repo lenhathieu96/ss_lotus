@@ -74,6 +74,19 @@ describe('LibraryPdfReader', () => {
     await waitFor(() => expect(mocks.destroy).toHaveBeenCalledTimes(1));
   });
 
+  it('points PDF.js at the same-origin decoder, font and colour-profile assets so scanned pages are not blank', async () => {
+    render(<LibraryPdfReader documentId="doc-1" onPdfUnavailable={vi.fn(async () => undefined)} pdfUrl="https://example.test/document.pdf" title="Kinh sách" />);
+    expect(await screen.findByText('Trang 1 trên 3')).toBeVisible();
+
+    expect(mocks.getDocument).toHaveBeenCalledWith(expect.objectContaining({
+      wasmUrl: '/pdfjs/wasm/',
+      cMapUrl: '/pdfjs/cmaps/',
+      cMapPacked: true,
+      standardFontDataUrl: '/pdfjs/standard_fonts/',
+      iccUrl: '/pdfjs/iccs/',
+    }));
+  });
+
   it('delegates selectable-text find and reports the match count', async () => {
     const user = userEvent.setup();
     render(<LibraryPdfReader documentId="doc-1" onPdfUnavailable={vi.fn(async () => undefined)} pdfUrl="https://example.test/document.pdf" title="Kinh sách" />);

@@ -23,6 +23,9 @@ pnpm-debug.log*
 supabase/.temp/
 supabase/.branches/
 
+# PDF.js runtime assets copied from node_modules by scripts/copy-pdfjs-assets.mjs
+public/pdfjs/
+
 # Local Vercel project link
 .vercel/
 
