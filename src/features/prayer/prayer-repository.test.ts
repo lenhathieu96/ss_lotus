@@ -4,7 +4,7 @@ const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('@data/network/supabase/browser-client', () => ({ supabase: { rpc } }));
 vi.mock('@features/pagodas/pagoda-client', () => ({ activePagodaId: () => 'pagoda-1' }));
 
-import { ceremonyPeriodLabels, createHouseholdWellbeingRegistration, createMemorialRegistration } from './prayer-repository';
+import { cancelMemorialRegistration, ceremonyPeriodLabels, createHouseholdWellbeingRegistration, createMemorialRegistration } from './prayer-repository';
 
 describe('prayer repository', () => {
   beforeEach(() => rpc.mockReset());
@@ -44,5 +44,20 @@ describe('prayer repository', () => {
       p_ceremony_date: '2026-02-17',
       p_period: 'evening',
     });
+  });
+
+  it('cancels a memorial registration by person and date and explains the known failures', async () => {
+    rpc.mockResolvedValueOnce({ error: null });
+    await cancelMemorialRegistration('deceased-1', '2026-02-17');
+    expect(rpc).toHaveBeenLastCalledWith('cancel_memorial_registration', {
+      p_pagoda_id: 'pagoda-1',
+      p_deceased_person_id: 'deceased-1',
+      p_ceremony_date: '2026-02-17',
+    });
+
+    rpc.mockResolvedValueOnce({ error: { message: 'Registration not found' } });
+    await expect(cancelMemorialRegistration('deceased-1', '2026-02-17')).rejects.toThrow('Không tìm thấy lịch');
+    rpc.mockResolvedValueOnce({ error: { message: 'Past ceremonies cannot be cancelled' } });
+    await expect(cancelMemorialRegistration('deceased-1', '2026-01-01')).rejects.toThrow('từ hôm nay');
   });
 });

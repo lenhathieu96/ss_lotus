@@ -176,6 +176,9 @@ body {
 
 .prayer-dialog { width: min(480px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); gap: 0; padding: 0; overflow: hidden; }
 .prayer-dialog [data-slot="dialog-header"] { padding: var(--dialog-padding); border-bottom: 1px solid var(--border); }
+.prayer-history li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.prayer-history-cancel { min-height: 28px; padding: 0 var(--space-2); color: var(--destructive); font-size: .75rem; }
+.prayer-history-error { display: block; color: var(--destructive); }
 .prayer-subject { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-4); margin: 0; padding: var(--space-4); font-size: .9rem; background: #edf4ef; border-radius: var(--radius-control); }
 .prayer-subject > div { display: contents; }
 .prayer-subject dt { color: var(--muted-foreground); font-weight: 600; }

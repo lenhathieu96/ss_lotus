@@ -10,18 +10,14 @@ import { Card } from '@components/ui/card';
 import { Breadcrumb } from '@components/layout/breadcrumb';
 import { formatLunarDayMonth, formatSolarAsLunar } from '@features/calendar/lunar-date-domain';
 import { toDisplayName } from '@lib/utils';
-import { createMemorialRegistration, bookHouseholdWellbeingSlot } from '@features/prayer/prayer-repository';
+import { cancelMemorialRegistration, createMemorialRegistration, bookHouseholdWellbeingSlot } from '@features/prayer/prayer-repository';
+import { MemorialHistoryList } from '@features/prayer/components/memorial-history-list';
 import { PrayerRegistrationDialog } from '@features/prayer/components/prayer-registration-dialog';
 import { FamilyOperationDialog, type FamilyOperation, type FamilyOperationValues } from '../components/family-operation-dialog';
 import { FamilyCard } from '../components/family-card';
 import { HouseholdSelectionBar } from '../components/household-selection-bar';
 import { WellbeingBookingDialog } from '../components/wellbeing-booking-dialog';
 import { createDraftHousehold, getHouseholdWorkspace, householdReducer, type Household, membersFromDrafts, saveHouseholdWorkspace } from '../household-repository';
-
-function PrayerHistory({ history }: { history: Array<{ date: string }> }) {
-  if (!history.length) return <small className="prayer-history-empty">Chưa có đăng ký</small>;
-  return <ul className="prayer-history">{history.map((entry, index) => <li key={`${entry.date}-${index}`}>{formatSolarAsLunar(entry.date)}</li>)}</ul>;
-}
 
 export function HouseholdDetailWorkspace({ householdId }: { householdId: string }) {
   const [state, dispatch] = useReducer(householdReducer, undefined, createDraftHousehold);
@@ -127,7 +123,7 @@ export function HouseholdDetailWorkspace({ householdId }: { householdId: string 
     {error && <p role="alert" className="notice">{error}</p>}
     {tab === 'members' && <section className="family-workspace" id="panel-members" role="tabpanel" aria-labelledby="tab-members"><div className="family-workspace-heading"><div><h2 id="families-title">Gia đình & thành viên</h2><p>Chọn thành viên để chuyển, tách hoặc lưu trữ, hoặc kéo tay nắm để di chuyển.</p></div><div className="family-workspace-actions"><Button type="button" variant="secondary" disabled={saving} onClick={() => setOperation('add-family')}><Plus aria-hidden="true" /> Thêm gia đình</Button>{household.families.length > 1 && <Button type="button" variant="ghost" disabled={saving} onClick={() => setOperation('merge')}><Merge aria-hidden="true" /> Gộp</Button>}</div></div>
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}><SortableContext items={household.families.flatMap((family) => family.members.map((member) => member.id))} strategy={verticalListSortingStrategy}><div className="family-grid household-detail-families">{household.families.map((family) => <FamilyCard key={family.id} family={family} onAddMember={() => { setMemberFamilyId(family.id); setOperation('add-member'); }} selectedIds={selectedIds} headMemberId={household.headMember?.id} disabled={saving} onSelectMember={toggleMember} onSelectAll={() => setSelectedIds((ids) => family.members.every((member) => ids.includes(member.id)) ? ids.filter((id) => !family.members.some((member) => member.id === id)) : [...new Set([...ids, ...family.members.map((member) => member.id)])])} />)}</div></SortableContext></DndContext></section>}
-    {tab === 'memorial' && <section className="household-history" id="panel-memorial" role="tabpanel" aria-labelledby="tab-memorial"><h2>Hương linh và lịch sử</h2>{deceasedPeople.length === 0 && <p className="household-history-empty">Hộ này chưa có hương linh liên kết.</p>}{deceasedPeople.map((person) => <Card key={person.id} className="household-history-card"><div><strong>{person.fullName}</strong><small>{person.code}{person.dharmaName ? ` · Pháp danh: ${person.dharmaName}` : ''} · Ngày mất: {formatLunarDayMonth(person.dateOfDeath)}</small><PrayerHistory history={person.prayerHistory} /></div><Button type="button" variant="catalog" onClick={() => setMemorialId(person.id)}>Đăng ký Cầu siêu</Button></Card>)}</section>}
+    {tab === 'memorial' && <section className="household-history" id="panel-memorial" role="tabpanel" aria-labelledby="tab-memorial"><h2>Hương linh và lịch sử</h2>{deceasedPeople.length === 0 && <p className="household-history-empty">Hộ này chưa có hương linh liên kết.</p>}{deceasedPeople.map((person) => <Card key={person.id} className="household-history-card"><div><strong>{person.fullName}</strong><small>{person.code}{person.dharmaName ? ` · Pháp danh: ${person.dharmaName}` : ''} · Ngày mất: {formatLunarDayMonth(person.dateOfDeath)}</small><MemorialHistoryList personName={person.fullName} history={person.prayerHistory} onCancel={async (date) => { await cancelMemorialRegistration(person.id, date); await reload(); }} /></div><Button type="button" variant="catalog" onClick={() => setMemorialId(person.id)}>Đăng ký Cầu siêu</Button></Card>)}</section>}
     <HouseholdSelectionBar selectedCount={selectedIds.length} saving={saving} canSplit={selectedIds.length === 1 && household.families.some((family) => family.members.length > 1 && family.members.some((member) => member.id === selectedIds[0]))} onOperation={setOperation} onClearSelection={() => setSelectedIds([])} />
     {operation && <FamilyOperationDialog operation={operation} families={household.families} selectedIds={selectedIds} targetFamilyId={operation === 'add-member' ? memberFamilyId : undefined} saving={saving} onClose={() => setOperation(null)} onSubmit={applyOperation} />}
     {showBooking && <WellbeingBookingDialog booking={household.wellbeingBooking} onClose={() => setShowBooking(false)} onSubmit={book} />}
