@@ -33,7 +33,7 @@ specific capability messages. This migration does not broaden permissions.
 | get-download-url | documentId | url; anonymous published-document lookup |
 
 Identifiers are UUIDs; titles/filenames/author are at most 500 characters.
-expectedSize is an integer from 1 through 104857600 bytes. JSON request streams
+expectedSize is an integer from 1 through 209715200 bytes (200 MB). JSON request streams
 are limited to 16 KiB, independently of Content-Length. PDF bodies must never
 be sent to this endpoint. The signed PUT uses application/pdf and If-None-Match: *.
 
@@ -75,7 +75,7 @@ npm run build
 Deno 2.9.6 is pinned as a development tool. Function npm dependencies are pinned
 in its deno.json and lockfile; frontend and Function tests run in separate runtimes.
 The prepare step generates build-info.ts. Unit checks do not establish deployed
-gateway, IAM/KMS, real S3 or 100 MB workload compatibility; verify those on an
+gateway, IAM/KMS, real S3 or 200 MB workload compatibility; verify those on an
 approved disposable target before production.
 
 ## Release ordering
