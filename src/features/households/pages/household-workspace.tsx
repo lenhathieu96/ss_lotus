@@ -120,7 +120,7 @@ export function HouseholdWorkspace() {
   }
 
   return <section className="page household-page">
-    {creating ? <h1 className="sr-only">Cầu An</h1> : <PageHeader title="Cầu An" actions={<><span className="season-pill"><CalendarDays aria-hidden="true" />Mùng 1 – 15 tháng Giêng</span><Button type="button" onClick={() => setCreating(true)}><Plus aria-hidden="true" />{household ? 'Tiếp tục bản nháp' : 'Thêm hộ'}</Button></>} />}
+    {creating ? <h1 className="sr-only">Cầu An</h1> : <PageHeader title="Cầu An" actions={<><span className="season-pill"><CalendarDays aria-hidden="true" />Mùng 1 – 15 tháng Giêng</span><Button type="button" variant="outline" onClick={() => setCreating(true)}><Plus aria-hidden="true" />{household ? 'Tiếp tục bản nháp' : 'Thêm hộ'}</Button></>} />}
     {creating ? <Breadcrumb items={[{ label: 'Cầu An', onSelect: () => setCreating(false) }, { label: 'Thêm hộ mới' }]} /> : <>
       <section className="household-search-panel" aria-label="Tìm hộ gia đình">
         <form role="search" onSubmit={findHouseholds}>
@@ -146,7 +146,7 @@ export function HouseholdWorkspace() {
     {error && <p className="notice" role="alert">{error}</p>}
     <div className="household-create-layout"><div>
     <div className="household-create-actions"><Button type="button" onClick={() => setOperation('add-family')}><Plus aria-hidden="true" /> Thêm gia đình</Button></div>
-    {!household ? <section className="empty-panel"><Search aria-hidden="true" /><h2>Thêm hộ gia đình mới</h2><p>Thêm gia đình đầu tiên, sau đó bổ sung thành viên để lưu hồ sơ.</p><Button type="button" onClick={() => setOperation('add-family')}><Plus aria-hidden="true" /> Thêm gia đình đầu tiên</Button></section> : <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}><SortableContext items={household.families.flatMap((family) => family.members.map((member) => member.id))} strategy={verticalListSortingStrategy}><div className="family-grid">{household.families.map((family) => <FamilyCard key={family.id} family={family} onAddMember={() => { setMemberFamilyId(family.id); setOperation('add-member'); }} />)}</div></SortableContext></DndContext>}
+    {!household ? <section className="empty-panel"><Search aria-hidden="true" /><h2>Thêm hộ gia đình mới</h2><p>Dùng nút Thêm gia đình ở trên để bắt đầu, sau đó bổ sung thành viên để lưu hồ sơ.</p></section> : <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}><SortableContext items={household.families.flatMap((family) => family.members.map((member) => member.id))} strategy={verticalListSortingStrategy}><div className="family-grid">{household.families.map((family) => <FamilyCard key={family.id} family={family} onAddMember={() => { setMemberFamilyId(family.id); setOperation('add-member'); }} />)}</div></SortableContext></DndContext>}
     </div></div>
     {household && <footer className="editor-footer"><Button type="button" variant="ghost" className="text-button" onClick={() => setConfirmDiscard(true)}><X aria-hidden="true" /> Đóng và bỏ bản nháp</Button><span>{state.canSave ? 'Sẵn sàng lưu thay đổi' : 'Mỗi gia đình cần có ít nhất một thành viên.'}</span><div><Button type="button" disabled={!state.canSave || saving} onClick={() => void save()}><Save aria-hidden="true" /> {saving ? 'Đang lưu…' : 'Lưu thay đổi'}</Button><Button type="button" disabled={!state.canPrint} variant="secondary"><Printer aria-hidden="true" /> In A5</Button></div></footer>}
     </>}

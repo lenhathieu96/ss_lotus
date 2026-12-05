@@ -12,7 +12,7 @@ export const config = {
     '/huong-linh/:path*',
     '/overview',
     '/settings',
-    '/admin/:path*',
+    '/thu-vien/quan-ly',
     '/prayer-for-wellbeing',
     '/memorial-prayer/:path*',
   ],

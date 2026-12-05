@@ -55,7 +55,6 @@ describe('DashboardShell', () => {
     const primaryNavigation = within(screen.getByLabelText('Điều hướng chính'));
 
     expect(header.getByText('Chùa Từ Ân')).toBeVisible();
-    expect(header.getByText('Chùa đang quản trị')).toBeVisible();
     expect(header.queryByRole('combobox', { name: 'Chùa đang quản trị' })).not.toBeInTheDocument();
     expect(primaryNavigation.queryByText('Chùa Từ Ân')).not.toBeInTheDocument();
     expect(primaryNavigation.getByText('admin')).toBeVisible();

@@ -14,7 +14,7 @@ export const ritualNavigation: NavigationItem[] = [
   { to: '/huong-linh', label: 'Hương linh', icon: Flame },
 ];
 export const settingsNavigation: NavigationItem = { to: '/settings', label: 'Cài đặt', icon: Settings };
-export const adminLibraryNavigation: NavigationItem = { to: '/admin/thu-vien', label: 'Thư viện', icon: BookOpen };
+export const adminLibraryNavigation: NavigationItem = { to: '/thu-vien', label: 'Thư viện', icon: BookOpen };
 
 export function isCurrentRoute(pathname: string, route: string): boolean {
   return pathname === route || pathname.startsWith(`${route}/`);

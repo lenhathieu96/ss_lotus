@@ -96,7 +96,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <div className="workspace">
         <header className="topbar">
           <Button className="menu-button" variant="secondary" size="icon" type="button" aria-label="Mở điều hướng" onClick={() => setMenuOpen((open) => !open)}><Menu /></Button>
-          {activePagodaName && <div className="topbar-pagoda"><span className="topbar-pagoda-mark" aria-hidden="true">{activePagodaName.charAt(0).toUpperCase()}</span><div><b>{activePagodaName}</b><small>Chùa đang quản trị</small></div></div>}
+          {activePagodaName && <div className="topbar-pagoda"><span className="topbar-pagoda-mark" aria-hidden="true">{activePagodaName.charAt(0).toUpperCase()}</span><b>{activePagodaName}</b></div>}
           {pagodaAccess && pagodaAccess.pagodas.length > 1 && <PagodaSwitcher />}
         </header>
         <main id="main-content">{children}</main>
