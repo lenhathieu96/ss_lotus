@@ -19,6 +19,7 @@ export type ReadyAuthBootstrap = Readonly<{
 export type ServerAuthBootstrap = ReadyAuthBootstrap
   | Readonly<{ kind: 'unauthenticated' }>
   | Readonly<{ kind: 'empty-access' }>
+  | Readonly<{ kind: 'locked' }>
   | Readonly<{ kind: 'error' }>;
 
 function selectActivePagoda(pagodas: PagodaAccess[], preferredId: string | null): PagodaAccess | null {
@@ -51,7 +52,10 @@ export const loadServerAuthBootstrap = cache(async (): Promise<ServerAuthBootstr
     return { kind: 'error' };
   }
 
-  const payload = (data ?? {}) as { isAdmin?: unknown; pagodas?: unknown };
+  const payload = (data ?? {}) as { isAdmin?: unknown; locked?: unknown; pagodas?: unknown };
+  // A locked account keeps a valid session until it expires; the database already
+  // withholds its data, so show the reason instead of an empty dashboard.
+  if (payload.locked === true) return { kind: 'locked' };
   const pagodas = (Array.isArray(payload.pagodas) ? payload.pagodas : []) as PagodaAccess[];
   const cookieStore = await cookies();
   const preferredId = activePagodaPreferenceValue(cookieStore.get(activePagodaPreferenceKey(userId))?.value);

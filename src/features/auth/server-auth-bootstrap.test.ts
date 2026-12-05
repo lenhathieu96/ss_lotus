@@ -36,6 +36,12 @@ describe('server auth bootstrap', () => {
     expect(mocks.rpc).toHaveBeenCalledWith('get_auth_bootstrap');
   });
 
+  it('reports a locked account instead of an empty dashboard', async () => {
+    mocks.rpc.mockResolvedValue({ data: { isAdmin: false, locked: true, pagodas: [] }, error: null });
+    const { loadServerAuthBootstrap } = await import('./server-auth-bootstrap');
+    await expect(loadServerAuthBootstrap()).resolves.toEqual({ kind: 'locked' });
+  });
+
   it('marks a pagoda member who is not a platform admin', async () => {
     mocks.rpc.mockResolvedValue({
       data: { isAdmin: false, pagodas: [{ id: 'pagoda-1', slug: 'one', name: 'One' }] },
