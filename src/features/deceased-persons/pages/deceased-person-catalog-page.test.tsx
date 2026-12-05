@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DeceasedPerson } from '../deceased-person-repository';
@@ -125,7 +126,11 @@ describe('DeceasedPersonCatalogPage', () => {
     render(<DeceasedPersonCatalogPage />);
     await screen.findByText('Hương Linh A');
     expect(screen.getByText('01/02 (nhuận)')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Liên kết hộ' }));
+    const user = userEvent.setup();
+    const menuTrigger = screen.getByRole('button', { name: /Thêm thao tác cho/ });
+    menuTrigger.focus();
+    await user.keyboard('{Enter}');
+    await user.click(await screen.findByRole('menuitem', { name: 'Liên kết hộ' }));
     fireEvent.change(screen.getByLabelText('Mã hộ'), { target: { value: '12' } });
     fireEvent.change(screen.getByLabelText('Mã gia đình'), { target: { value: '7' } });
     fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));

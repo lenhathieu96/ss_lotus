@@ -235,7 +235,8 @@ body {
 .association-editor { display: grid; min-width: 150px; gap: 4px; }
 .association-editor .form-field { font-size: .75rem; }
 .association-editor [data-slot="input"] { min-height: 32px; padding: 4px; }
-.catalog-actions { min-width: 180px; }
+.catalog-actions { white-space: nowrap; }
+.catalog-actions > * + * { margin-left: var(--action-gap); }
 .catalog-actions [data-slot="button"] { min-height: 36px; padding: .5rem; font-size: .78rem; }
 
 .catalog-page-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
