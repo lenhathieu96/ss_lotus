@@ -77,14 +77,19 @@ export function LibraryAdminPage() {
   return <section className="page library-admin-page">
     <h1 className="sr-only">Quản lý thư viện</h1>
     <Breadcrumb items={[{ label: 'Thư viện', href: '/thu-vien' }, { label: 'Quản lý' }]} />
-    <div className="library-browse-toolbar"><div className="library-browse-summary"><span><BookOpen size={16} aria-hidden="true" /> {documents.filter((document) => document.status === 'published').length} tài liệu</span><span>{categories.length} đầu mục</span></div></div>
-    <div className="library-admin-actions" role="toolbar" aria-label="Công cụ quản lý thư viện">
+    <section className="library-admin-panel" aria-labelledby="library-admin-panel-title">
+      <header>
+        <h2 id="library-admin-panel-title">Công cụ quản lý</h2>
+        <p className="library-admin-panel-summary"><span><BookOpen size={16} aria-hidden="true" /> {documents.filter((document) => document.status === 'published').length} tài liệu</span><span>{categories.length} đầu mục</span></p>
+      </header>
+      <div className="library-admin-actions" role="toolbar" aria-label="Công cụ quản lý thư viện">
       <Button onClick={(event) => openFrom(event, () => setSingleOpen(true))}><Upload aria-hidden="true" /> Thêm tài liệu</Button>
       <Button variant="outline" onClick={(event) => openFrom(event, () => setBatchOpen(true))}><Files aria-hidden="true" /> Import nhiều PDF</Button>
       <Button variant="outline" onClick={(event) => openFrom(event, () => setTool('categories'))}><FolderTree aria-hidden="true" /> Quản lý đầu mục</Button>
       <Button variant="outline" onClick={(event) => openFrom(event, () => setTool('uploads'))}><ListChecks aria-hidden="true" /> Lượt tải cần xử lý{pendingCount > 0 && <span className="library-pending-count">{pendingCount}<span className="sr-only"> lượt cần xử lý</span></span>}</Button>
+      </div>
       <p className="library-management-hint">Mỗi tệp PDF có dung lượng tối đa 100 MB.</p>
-    </div>
+    </section>
     {error && <p role="alert" className="notice">{error} <Button variant="catalog" onClick={() => void reload()}>Thử lại</Button></p>}
     <LibraryAdminCatalog categories={categories} documents={documents} loading={loading} onEdit={setEditing} onDelete={(document) => void deleteDocument(document)} />
     {tool === 'categories' && <LibraryToolDialog title="Quản lý đầu mục" busy={managementBusy} onClose={() => setTool(null)}>
