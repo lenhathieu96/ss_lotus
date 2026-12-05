@@ -175,7 +175,7 @@ started since the user's completed-upload report and refresh old browser tabs;
 they still reference the retired API until reloaded. Keep the previous frontend
 deployment and credentials available for rollback and retain the Function for
 any new clients. Runtime import/unit checks do not establish actual hosted
-gateway, 100 MB workload or IAM/KMS compatibility; record isolated smoke proof
+gateway, 200 MB workload or IAM/KMS compatibility; record isolated smoke proof
 before production.
 
 Before the approved migration window, record read-only evidence that both Supabase Storage `library/documents/*` and all `library_documents` lifecycle rows are empty. Any source PDF or active/published/deleting metadata row requires a separate remediation plan. Take and record a PostgreSQL backup reference outside the repository. Apply the migration with the lock still enabled, deploy the S3-aware build and secure variables, verify legacy and new lifecycle paths are blocked, then perform non-production-style smoke checks. Only an approved operator may unset the maintenance lock and reopen writes. On failure, repair and reconcile forward; do not redeploy the old Supabase Storage browser flow or roll back the database migration.

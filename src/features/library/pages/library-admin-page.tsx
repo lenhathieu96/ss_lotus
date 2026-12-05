@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@components/ui/button';
 import { Breadcrumb } from '@components/layout/breadcrumb';
 import { BookOpen, FolderTree, Files, ListChecks, Upload } from 'lucide-react';
-import { LibraryAdminDocument, LibraryCategory } from '../library-repository';
+import { LIBRARY_MAX_PDF_MB, LibraryAdminDocument, LibraryCategory } from '../library-repository';
 import { createLibraryCategory, deleteLibraryCategory, listLibraryCategories, listLibraryDocumentsAdmin, reorderLibraryCategories, updateLibraryCategory, updateLibraryDocument } from '../library-repository';
 import { cleanupLibraryUploads, deleteLibraryDocument, reconcileLibraryDocument, recoverLibraryUpload } from '../library-repository';
 import { LibraryBatchUploadDialog } from '../components/library-batch-upload-dialog';
@@ -88,7 +88,7 @@ export function LibraryAdminPage() {
       <Button variant="outline" onClick={(event) => openFrom(event, () => setTool('categories'))}><FolderTree aria-hidden="true" /> Quản lý đầu mục</Button>
       <Button variant="outline" onClick={(event) => openFrom(event, () => setTool('uploads'))}><ListChecks aria-hidden="true" /> Lượt tải cần xử lý{pendingCount > 0 && <span className="library-pending-count">{pendingCount}<span className="sr-only"> lượt cần xử lý</span></span>}</Button>
       </div>
-      <p className="library-management-hint">Mỗi tệp PDF có dung lượng tối đa 100 MB.</p>
+      <p className="library-management-hint">Mỗi tệp PDF có dung lượng tối đa {LIBRARY_MAX_PDF_MB} MB.</p>
     </section>
     {error && <p role="alert" className="notice">{error} <Button variant="catalog" onClick={() => void reload()}>Thử lại</Button></p>}
     <LibraryAdminCatalog categories={categories} documents={documents} loading={loading} onEdit={setEditing} onDelete={(document) => void deleteDocument(document)} />
