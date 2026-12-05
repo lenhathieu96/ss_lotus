@@ -86,6 +86,6 @@ export function DeceasedPersonCatalogPage() {
     </Card>
     {createOpen && <DeceasedPersonForm codes={state.people.map((person) => person.code)} onAdd={addPerson} onClose={() => setCreateOpen(false)} focusReturnTarget={() => createTriggerRef.current} />}
     {importOpen && <DeceasedPersonImportDialog existingCodes={state.people.map((person) => person.code)} onClose={() => setImportOpen(false)} onConfirm={importPeople} />}
-    {prayingFor && <PrayerRegistrationDialog title={`Đăng ký Cầu siêu · ${prayingFor.fullName}`} onClose={() => setPrayingFor(null)} onSubmit={async (date, period) => { await createMemorialRegistration(prayingFor.id!, date, period); await reload(); }} />}
+    {prayingFor && <PrayerRegistrationDialog title={`Đăng ký Cầu siêu · ${prayingFor.fullName}`} person={prayingFor} onClose={() => setPrayingFor(null)} onSubmit={async (date, period) => { await createMemorialRegistration(prayingFor.id!, date, period); await reload(); }} />}
   </section>;
 }

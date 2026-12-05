@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DeceasedPerson } from '../deceased-person-repository';
 
@@ -138,6 +138,10 @@ describe('DeceasedPersonCatalogPage', () => {
     screen.getByRole('button', { name: /Thao tác cho/ }).focus();
     await user.keyboard('{Enter}');
     await user.click(await screen.findByRole('menuitem', { name: 'Đăng ký Cầu siêu' }));
+    const prayerDialog = within(await screen.findByRole('dialog', { name: /Đăng ký Cầu siêu/ }));
+    expect(prayerDialog.getByText('HL-01')).toBeVisible();
+    expect(prayerDialog.getByText('Tâm An')).toBeVisible();
+    expect(prayerDialog.getByText('Admin')).toBeVisible();
     fireEvent.click(screen.getByRole('radio', { name: 'Tối' }));
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận đăng ký' }));
     await waitFor(() => expect(prayer.createMemorialRegistration).toHaveBeenCalledWith('spirit-1', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), 'evening'));
