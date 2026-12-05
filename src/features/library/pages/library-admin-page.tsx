@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@components/ui/button';
+import { Breadcrumb } from '@components/layout/breadcrumb';
 import { BookOpen, Settings2 } from 'lucide-react';
 import { LibraryAdminDocument, LibraryCategory } from '../library-repository';
 import { createLibraryCategory, deleteLibraryCategory, listLibraryCategories, listLibraryDocumentsAdmin, reorderLibraryCategories, updateLibraryCategory, updateLibraryDocument } from '../library-repository';
@@ -69,7 +70,8 @@ export function LibraryAdminPage() {
   }
 
   return <section className="page library-admin-page">
-    <h1 className="sr-only">Khám phá thư viện</h1>
+    <h1 className="sr-only">Quản lý thư viện</h1>
+    <Breadcrumb items={[{ label: 'Thư viện', href: '/thu-vien' }, { label: 'Quản lý' }]} />
     <div className="library-browse-toolbar"><div className="library-browse-summary"><span><BookOpen size={16} aria-hidden="true" /> {documents.filter((document) => document.status === 'published').length} tài liệu</span><span>{categories.length} đầu mục</span></div></div>
     {error && <p role="alert" className="notice">{error} <Button variant="catalog" onClick={() => void reload()}>Thử lại</Button></p>}
     <LibraryAdminCatalog searchAction={<Button ref={managementTrigger} variant="catalog" onClick={() => setManagementOpen(true)}><Settings2 size={16} aria-hidden="true" /> Quản lý thư viện{pendingCount > 0 && <span className="library-pending-count">{pendingCount}<span className="sr-only"> lượt cần xử lý</span></span>}</Button>} categories={categories} documents={documents} loading={loading} onEdit={setEditing} onDelete={(document) => void deleteDocument(document)} />

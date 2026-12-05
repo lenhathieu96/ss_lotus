@@ -13,7 +13,7 @@ function isProtectedPath(pathname: string): boolean {
   return protectedPaths.has(pathname)
     || pathname === '/households' || pathname.startsWith('/households/')
     || pathname === '/huong-linh' || pathname.startsWith('/huong-linh/')
-    || pathname === '/admin' || pathname.startsWith('/admin/')
+    || pathname === '/thu-vien/quan-ly'
     || pathname === '/memorial-prayer' || pathname.startsWith('/memorial-prayer/');
 }
 
