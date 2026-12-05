@@ -1,45 +1,31 @@
 'use client';
 
 import { ReactNode, useEffect, useState } from 'react';
-import { BookOpen, HeartHandshake, Home, LogIn, LogOut, Menu, Settings, Users } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@components/ui/button';
-import { BrandLogo } from '@components/brand-logo';
-import { PrayerHandsIcon } from '@components/prayer-hands-icon';
 import { isLibraryAdmin } from '@features/library/library-repository';
 import { authRepository } from '@features/auth/auth-repository';
-import { usePagodaAccess } from '@features/pagodas/pagoda-access-context';
+import { useOptionalPagodaAccess } from '@features/pagodas/pagoda-access-context';
+import { PagodaSwitcher } from '@features/pagodas/pagoda-switcher';
 import { clearActivePagodaId, removeStoredActivePagodaId } from '@features/pagodas/pagoda-client';
 import { useDashboardAccess } from '@features/auth/components/dashboard-access-context';
+import {
+  DashboardSidebar, adminLibraryNavigation, isCurrentRoute, ritualNavigation, settingsNavigation,
+  type NavigationGroup,
+} from './dashboard-sidebar';
 
-const navigation = [
-  { to: '/overview', label: 'Tổng quan', icon: Home },
-  { to: '/households', label: 'Cầu An', icon: PrayerHandsIcon },
-  { to: '/huong-linh', label: 'Hương linh', icon: HeartHandshake },
-  { to: '/admin/thu-vien', label: 'Thư viện', icon: BookOpen },
-  { to: '/settings', label: 'Cài đặt', icon: Settings },
-];
-
-function isCurrentRoute(pathname: string, route: string): boolean {
-  return pathname === route || pathname.startsWith(`${route}/`);
-}
-
-function ManagedPagodaHeading() {
-  const { activePagoda } = usePagodaAccess();
-
-  return <h1 className="managed-pagoda-title">{activePagoda.name}</h1>;
-}
-
-export function DashboardShell({ children, publicLibrary = false }: { children: ReactNode; publicLibrary?: boolean }) {
+export function DashboardShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [libraryAdmin, setLibraryAdmin] = useState(false);
   const dashboardAccess = useDashboardAccess();
+  const pagodaAccess = useOptionalPagodaAccess();
+  const activePagodaName = pagodaAccess?.activePagoda.name;
   const pathname = usePathname();
   const router = useRouter();
 
   useEffect(() => {
-    if (publicLibrary) return;
     let active = true;
     let retryTimer: number | null = null;
     async function refreshCapability() {
@@ -75,7 +61,7 @@ export function DashboardShell({ children, publicLibrary = false }: { children: 
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('ss-lotus:library-admin-revoked', onRevoked);
     };
-  }, [dashboardAccess?.isLibraryAdmin, publicLibrary]);
+  }, [dashboardAccess?.isLibraryAdmin]);
 
   async function signOut() {
     await authRepository.signOut();
@@ -86,10 +72,38 @@ export function DashboardShell({ children, publicLibrary = false }: { children: 
     router.refresh();
   }
 
-  const visibleNavigation = publicLibrary
-    ? navigation.map((item) => item.to === '/admin/thu-vien' ? { ...item, to: '/thu-vien' } : item)
-    : libraryAdmin ? navigation : navigation.filter((item) => item.to !== '/admin/thu-vien');
-  const sidebarClassName = `sidebar${menuOpen ? ' open' : ''}`;
-  const mobileNavigationClassName = visibleNavigation.length > 4 ? 'bottom-nav has-five-items' : 'bottom-nav';
-  return <div className="app-shell"><a className="skip-link" href="#main-content">Đến nội dung chính</a><aside className={sidebarClassName} aria-label="Điều hướng chính"><div className="sidebar-top"><div className="brand"><BrandLogo /><strong>SS Lotus</strong></div></div><p className="sidebar-caption">{publicLibrary ? 'Thư viện Phật học' : 'Quản trị chùa'}</p><nav>{visibleNavigation.map(({ to, label, icon: Icon }) => <Link key={to} href={to} aria-label={label} className={isCurrentRoute(pathname, to) ? 'active' : ''} onClick={() => setMenuOpen(false)}><Icon aria-hidden="true" /><span>{label}</span></Link>)}</nav>{publicLibrary ? <Button asChild className="logout" variant="ghost"><Link href="/login" aria-label="Đăng nhập"><LogIn aria-hidden="true" /> <span>Đăng nhập</span></Link></Button> : <Button className="logout" variant="ghost" type="button" onClick={() => void signOut()} aria-label="Đăng xuất"><LogOut aria-hidden="true" /> <span>Đăng xuất</span></Button>}</aside><div className="workspace"><header className="topbar"><Button className="menu-button" variant="secondary" size="icon" type="button" aria-label="Mở điều hướng" onClick={() => setMenuOpen((open) => !open)}><Menu /></Button>{publicLibrary && <BrandLogo size={36} className="topbar-brand-logo" />}<div>{publicLibrary ? <><p>SS Lotus</p><strong>Thư viện Phật học</strong></> : <ManagedPagodaHeading />}</div>{publicLibrary ? <Button asChild className="profile" variant="secondary"><Link href="/login"><LogIn aria-hidden="true" /> Đăng nhập</Link></Button> : <Button className="profile" variant="secondary" type="button" aria-label={dashboardAccess?.username ?? 'Tài khoản'}><Users aria-hidden="true" /> {dashboardAccess?.username ?? 'Tài khoản'}</Button>}</header><main id="main-content">{children}</main></div><nav className={mobileNavigationClassName} aria-label="Điều hướng di động">{visibleNavigation.map(({ to, label, icon: Icon }) => <Link key={to} href={to} className={isCurrentRoute(pathname, to) ? 'active' : ''}><Icon aria-hidden="true" /><span>{label}</span></Link>)}</nav></div>;
+  const generalItems = libraryAdmin ? [settingsNavigation, adminLibraryNavigation] : [settingsNavigation];
+  const groups: NavigationGroup[] = [
+    { label: 'Nghi lễ', items: ritualNavigation },
+    { label: 'Chung', items: generalItems },
+  ];
+  const mobileItems = groups.flatMap((group) => group.items);
+  const mobileNavigationClassName = mobileItems.length > 4 ? 'bottom-nav has-five-items' : 'bottom-nav';
+  const accountCaption = dashboardAccess?.isLibraryAdmin ? 'Quản trị nền tảng' : 'Quản trị chùa';
+
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">Đến nội dung chính</a>
+      <DashboardSidebar
+        groups={groups}
+        pathname={pathname}
+        open={menuOpen}
+        username={dashboardAccess?.username}
+        accountCaption={accountCaption}
+        onNavigate={() => setMenuOpen(false)}
+        onSignOut={() => void signOut()}
+      />
+      <div className="workspace">
+        <header className="topbar">
+          <Button className="menu-button" variant="secondary" size="icon" type="button" aria-label="Mở điều hướng" onClick={() => setMenuOpen((open) => !open)}><Menu /></Button>
+          {activePagodaName && <div className="topbar-pagoda"><span className="topbar-pagoda-mark" aria-hidden="true">{activePagodaName.charAt(0).toUpperCase()}</span><div><b>{activePagodaName}</b><small>Chùa đang quản trị</small></div></div>}
+          {pagodaAccess && pagodaAccess.pagodas.length > 1 && <PagodaSwitcher />}
+        </header>
+        <main id="main-content">{children}</main>
+      </div>
+      <nav className={mobileNavigationClassName} aria-label="Điều hướng di động">
+        {mobileItems.map(({ to, label, icon: Icon }) => <Link key={to} href={to} className={isCurrentRoute(pathname, to) ? 'active' : ''}><Icon aria-hidden="true" /><span>{label}</span></Link>)}
+      </nav>
+    </div>
+  );
 }

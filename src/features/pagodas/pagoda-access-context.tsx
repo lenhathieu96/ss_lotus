@@ -85,7 +85,7 @@ export function PagodaAccessProvider({ children, userId, initialAccess }: Pagoda
       if (selected.id !== savedPagodaId) setActivePagodaId(userId, selected.id);
       setState({ kind: 'ready', access: { pagodas, activePagoda: selected } });
       if (navigateAfterLoad) {
-        router.replace('/overview');
+        router.replace('/households');
         router.refresh();
       }
     }).catch((error: unknown) => {
@@ -152,7 +152,7 @@ export function PagodaAccessProvider({ children, userId, initialAccess }: Pagoda
     if (!selected || selected.id === access.activePagoda.id) return;
     setActivePagodaId(userId, selected.id);
     setState({ kind: 'ready', access: { ...access, activePagoda: selected } });
-    router.replace('/overview');
+    router.replace('/households');
     router.refresh();
   }, [router, state, userId]);
 
@@ -176,4 +176,9 @@ export function usePagodaAccess(): PagodaAccessContextValue {
   const context = useContext(PagodaAccessContext);
   if (!context) throw new Error('PagodaAccessProvider phải bọc màn hình quản trị.');
   return context;
+}
+
+/** For shared layouts that also render outside a pagoda (the public library). */
+export function useOptionalPagodaAccess(): PagodaAccessContextValue | null {
+  return useContext(PagodaAccessContext);
 }

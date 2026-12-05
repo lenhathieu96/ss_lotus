@@ -66,6 +66,14 @@ export function formatLunarDayMonth(value: LunarDayMonth): string {
   return `${String(value.day).padStart(2, '0')}/${String(value.month).padStart(2, '0')} ÂL${value.isLeap ? ' (nhuận)' : ''}`;
 }
 
+/**
+ * Whether a death anniversary falls in the given lunar month. The anniversary
+ * is observed in the regular month, so the leap flag of either side is ignored.
+ */
+export function isDeathAnniversaryMonth(death: LunarDayMonth, current: Pick<LunarDate, 'month'>): boolean {
+  return death.month === current.month;
+}
+
 export function formatSolarAsLunar(value: string): string {
   return formatLunarDate(fromSolarDate(parseSolarDate(value)));
 }

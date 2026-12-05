@@ -25,7 +25,7 @@ export function AuthenticatedDashboard({ children, initialBootstrap }: Authentic
           removeStoredActivePagodaId(activeUserIdRef.current);
           activeUserIdRef.current = null;
           setSession(null);
-          router.replace('/overview');
+          router.replace('/households');
           router.refresh();
           return;
         }

@@ -3,10 +3,10 @@
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@components/ui/button';
+import { LotusSeal } from '@components/brand/lotus-seal';
 import { Card } from '@components/ui/card';
 import { Input } from '@components/ui/input';
 import { Label } from '@components/ui/label';
-import { BrandLogo } from '@components/brand-logo';
 import { usernameToAuthEmail } from '../auth-repository';
 import { authRepository } from '../auth-repository';
 
@@ -35,5 +35,5 @@ export function LoginForm({ returnTo = '/households' }: Readonly<{ returnTo?: st
     }
   }
 
-  return <main className="auth-page"><Card className="auth-card"><form onSubmit={signIn}><div className="auth-brand"><BrandLogo size={64} /><div><h1>SS Lotus</h1><p>Đăng nhập quản trị</p></div></div><Label className="auth-field">Tài khoản<Input type="text" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required /></Label><Label className="auth-field">Mật khẩu<Input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></Label>{message && <p className="notice" role="alert">{message}</p>}<Button type="submit" disabled={!!authRepository.configurationError}>Đăng nhập</Button></form></Card></main>;
+  return <main className="auth-page"><Card className="auth-card"><form onSubmit={signIn}><div className="auth-brand"><LotusSeal className="auth-seal" /><div><h1>SS Lotus</h1><p>Đăng nhập quản trị</p></div></div><Label className="auth-field">Tài khoản<Input type="text" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required /></Label><Label className="auth-field">Mật khẩu<Input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></Label>{message && <p className="notice" role="alert">{message}</p>}<Button type="submit" disabled={!!authRepository.configurationError}>Đăng nhập</Button></form></Card></main>;
 }

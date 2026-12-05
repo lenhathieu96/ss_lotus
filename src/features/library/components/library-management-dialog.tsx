@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowLeft, FolderTree, ListChecks, Upload, Files } from 'lucide-react';
 import { Button } from '@components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@components/ui/dialog';
 
 type ManagementView = 'home' | 'categories' | 'uploads';
 
@@ -20,11 +20,11 @@ export function LibraryManagementDialog({ onClose, onSingleUpload, onBatchUpload
   const title = view === 'categories' ? 'Quản lý đầu mục' : view === 'uploads' ? 'Lượt tải cần xử lý' : 'Quản lý thư viện';
 
   return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
-    <DialogContent className="library-management-dialog" showCloseButton={false}>
+    <DialogContent className="library-management-dialog" showCloseButton={false} aria-describedby={undefined}>
       <DialogHeader>
         <div className="library-management-heading">
           {view !== 'home' && <Button variant="ghost" size="icon" disabled={busy} aria-label="Quay lại quản lý thư viện" onClick={() => setView('home')}><ArrowLeft aria-hidden="true" /></Button>}
-          <div><DialogTitle>{title}</DialogTitle><DialogDescription>{view === 'home' ? 'Chọn công việc bạn muốn thực hiện.' : view === 'categories' ? 'Thêm, đổi tên và sắp xếp các đầu mục tài liệu.' : 'Kiểm tra các lượt tải chưa hoàn tất và trạng thái xóa.'}</DialogDescription></div>
+          <div><DialogTitle>{title}</DialogTitle></div>
         </div>
       </DialogHeader>
       <div className="library-management-body">

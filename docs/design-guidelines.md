@@ -14,7 +14,8 @@ SS Lotus uses the owned shadcn/Radix source in `src/components/ui` for reusable 
 | Page surface | `#f6faf7` background with `#29352f` text; cards are white. |
 | Primary action | Green `#287a4b` with white text; hover uses darker green `#21653e` so contrast stays readable. |
 | Brand palette | Green `#53b175`, teal `#5b897d`, purple `#69428b`, extracted from the original supplied SVG. |
-| Supporting green | `#eaf6ee` surfaces with `#27623d` text; shell blends dark green `#21573c` into dark green `#21653e`. |
+| Supporting green | `#eaf6ee` surfaces with `#27623d` text. |
+| Seal accents | Deep green `#173b30` for the admin sidebar and public header, gold `#a07138` for the season pill and ceremony accents; both come from the Tử kim seal. |
 | Accent | Soft green `#e3f3e9` with primary green for emphasis, icons and catalog actions. Purple stays within the approved logo. |
 | Error | `#8c3f39` destructive/error states. |
 | Field border | `#ccd8d1`. |
@@ -26,17 +27,27 @@ Do not add a dark mode, replace Mulish with a shadcn preset font, or substitute 
 
 Use the semantic token role rather than a new literal where it applies: `--field-label-gap`, `--field-group-gap`, `--action-gap`, `--panel-padding`, `--section-gap`, `--page-padding`, and dialog/footer tokens. Tailwind utilities such as `p-panel`, `p-dialog`, `gap-action`, and `gap-field-group` are bridges to the same values. Do not override Tailwind's global `--spacing`: it would also alter sizing utilities. Keep the existing literal breakpoints (768/780/1000px), PDF/reader dimensions, grid minimums, sidebar widths, and measured dock offsets as feature geometry rather than design-scale tokens.
 
-## Logo and theme roles
+## Logo
 
-`src/components/brand-logo.tsx` renders the approved app icon from `/brand/lotus-app-icon.svg` beside the SS Lotus name and in the public-library mobile header. It is decorative (`alt=""`) because adjacent text or the control's accessible name supplies identity. The login uses a 64px icon; desktop sidebar uses a 36px icon; the public mobile header displays a 28px icon. SVG copies in `public/brand/` retain all 205 source gradient stops. Metadata points to the real favicon SVG/ICO and a 180px unmasked Apple touch icon derived from the approved square artwork.
+The brand mark is the "Tử kim" lotus seal (`src/components/brand/lotus-seal.tsx`): cream disc, deep-green and gold rings, green leaves, aubergine petals and a gold-lit core. Use `LotusSeal` for brand placements (sidebar, login, public header) and `public/icon.svg` (declared in the root layout metadata) for the favicon. `LotusIcon` is the one-colour outline for watermarks. `public/apple-touch-icon.png` is a 180px render of the same seal on cream. The earlier gradient app icon from `docs/branding/lotus-icon/` is no longer used by the app. The seal's aubergine and gold values are artwork, not UI tokens: do not use plum in buttons, badges or text. Next to the "SS Lotus" wordmark the seal is `aria-hidden`; pass `title` only where it is the sole brand text.
 
-Bright brand green is reserved for identity and decorative use: white on `#53b175` has only 2.65:1 contrast. Primary controls, focus and selected states use a darker green derived from the logo green; secondary controls use deep green on a light green surface. Green and white lead the interface; the original purple remains inside the approved logo, rather than becoming a primary UI color. Headings use `--heading-foreground`, emphasis uses `--accent-foreground`; do not reintroduce the old `--gold` or `--deep-green` roles. Keep warning/error colors semantic. The CSS three-color `--brand-gradient` records the identity gradient and is not used for app surfaces; the actual logo retains the complete original SVG gradient. The explicit `--primary-hover` token darkens primary buttons instead of reducing opacity.
+## Theme roles
+
+Green and white lead the interface. Primary controls, focus and selected states use the darker brand green (`--primary`, with `--primary-hover` darkening primary buttons instead of reducing opacity); secondary controls use deep green on a light green surface. Bright brand green (`--brand-green`) is reserved for identity and decorative use because white on `#53b175` has only 2.65:1 contrast. Headings use `--heading-foreground` and emphasis uses `--accent-foreground`. Keep warning/error colors semantic. `--brand-gradient` records the old identity gradient and is not used for app surfaces.
+
+`--deep-green` and `--gold` belong to the Tử kim seal: they colour the admin sidebar and public header surfaces, the brand mark and ceremony accents such as the season pill, never primary controls or text on light surfaces.
 
 ## Navigation icons
 
-Use `Home` for Tổng quan, the shared `PrayerHandsIcon` (joined palms) for Cầu An, and Lucide `HeartHandshake` for Hương linh and Cầu siêu metrics. Keep these identities consistent across desktop sidebar, mobile navigation and overview cards. Icons inherit the existing theme color.
+Cầu An uses Lucide `Heart`, Hương linh uses `Flame`, Thư viện `BookOpen` and Cài đặt `Settings`; no two items share an icon and none reuses the logo. Icons inherit the theme color. There is no overview item.
+
+## No left-border accents
+
+Never mark a card, header, list item or navigation entry with a left border or a left accent bar (including `::before` bars and nested-list guide lines). Show emphasis with background, spacing, type weight, an icon or a pill instead.
 
 ## Component use
+
+All buttons come from the shared `Button` primitive and use the default control height (`--control-height`, 44px). Do not enlarge a button with feature CSS; search fields on Cầu An and Hương linh use the same 44px height so they align with the search button. Only compact in-table actions use `size="sm"`.
 
 Use the existing primitives when their semantic role fits:
 
@@ -49,9 +60,9 @@ Feature CSS belongs with the owning composition stylesheet (`theme.css` or a fea
 
 ## Cầu An workspace
 
-The approved reference is `plans/households-ui-mockup/`. Search is the landing view; creating a household opens a separate draft view from the secondary Thêm hộ action in the search panel. Results show household code, family addresses/counts and the household head.
+The approved reference is `plans/households-ui-mockup/`. Search is the landing view; creating a household opens a separate draft view from the primary Thêm hộ action in the page header, next to the season pill. The Cầu An search runs while typing: it waits 350ms after the last keystroke, keeps the previous results visible until the newer ones arrive, ignores stale responses, and Enter or Tìm kiếm searches immediately; emptying the field clears the results. Creating a household uses the same `FamilyOperationDialog` as the household page: Thêm gia đình in the page actions (and a Thêm gia đình đầu tiên button in the empty state) opens a modal; each family card has its own Thêm thành viên button that opens the member modal with that family fixed (the modal title reads "Thêm thành viên cho gia đình <address>" wrapping onto more lines when the address is long; there is no family picker). In the family card header a long address wraps while the count and the Thêm thành viên button stay on the right, on both the create view and the household page. Families are laid out side by side (one column below 760px) and each member list scrolls inside its card with a visible drop zone, so a member can be dragged to another family without scrolling away. Thêm thành viên is a bulk editor (`MemberRowsEditor`): it opens with five blank rows and opens another whenever the last row is typed in; one row per person with name and dharma name, Enter moves to the next field and opens a new row after the last one, pasting several lines (tab or comma separated, for example from a spreadsheet) fills one row each, and the confirm button reads Thêm N thành viên. The dialog has no birth-year field. There are no inline forms. Cầu An and Hương linh share one page pattern: `PageHeader`, one large search field with a hint line, a list card and a designed empty state. Hương linh adds filter chips (Tất cả, Có hộ liên kết, Chưa liên kết, Giỗ trong tháng này) with counts. Person names are displayed in title case (`toDisplayName`); stored values and addresses are unchanged. Results show household code, family addresses/counts and the household head.
 
-Household detail uses compact family cards with member selection, dharma names, birth years and drop zones. One floating dock owns structure operations, save and booking; contextual dialogs collect fields instead of permanently displaying operation forms. Booking remains disabled until the canonical household has been saved. The booking dialog shows a five-column grid of lunar days followed by the selected day's three periods. Keep dialog header/footer fixed and scroll its body. Scoped composition styles live in `src/features/application/household-workspace.css`, imported by `theme.css`.
+Household detail uses compact family cards with member selection, dharma names, birth years and drop zones. The household header card owns identity (code badge, head, family and member counts, booking status), the primary Đặt lịch Cầu An action, and Hoàn tác / Lưu thay đổi only while there are unsaved changes. Thêm gia đình and Gộp (two or more families) sit in the family section heading; Thêm thành viên is on each family card. A sticky selection bar appears only while members are selected and offers Chuyển, Tách, Lưu trữ and clear selection. Tabs switch between Thành viên and Hương linh và lịch sử. Contextual dialogs collect fields instead of permanently displaying operation forms. Booking remains disabled until the canonical household has been saved. The booking dialog shows a five-column grid of lunar days followed by the selected day's three periods. Keep dialog header/footer fixed and scroll its body. Scoped composition styles live in `src/features/application/household-workspace.css`, imported by `theme.css`.
 
 ## Drawer action layout
 
@@ -59,6 +70,7 @@ Every drawer/Sheet form keeps its action footer at the bottom of the visible dra
 
 ## Accessibility
 
+Dialogs and sheets show a title and their fields only: no explanatory description line under the title. Keep a line only when it is data (for example the current booking) or a safeguard the user must read (destructive confirmations, upload size and retry guidance). Dialogs without a description pass `aria-describedby={undefined}`.
 Keep the shell sidebar minimum width explicit: the imported PDF viewer stylesheet also defines `.sidebar` with a 180px minimum. The app overrides it so the imported rule cannot impose a competing minimum width. Selected category labels inherit their selected foreground so labels and counts remain legible on the primary background.
 
 Use primitive-provided semantics and keyboard handling rather than rebuilding overlays manually. Provide a visible `Label` or an accessible name for each field and action. Keep lifecycle safeguards when saving: destructive/cancel actions must not close a pending form, and focus should return to the opening action after a sheet or dialog closes.
@@ -69,11 +81,15 @@ Preserve the existing 768px shell breakpoint and 780px catalog/workflow breakpoi
 
 ## Application navigation
 
-Landing pages start directly with search, metrics, or settings content. Keep the page heading accessible with `sr-only` instead of adding a large introductory hero. Place create/import/management actions beside the relevant content. Detail pages retain the household or document identity and its useful metadata.
+Screens below a list use a `Breadcrumb` (`src/components/layout/breadcrumb.tsx`) instead of a back button: Cầu An › Hộ #n on the household page and Cầu An › Thêm hộ mới while creating a household. Earlier items link or return to the parent; the last item is the current page. The create view has no intro block.
 
-The application sidebar is available on all non-login screens. On desktop it stays 220px wide and always expanded with visible icons and labels; do not add collapse/expand controls or an icon rail. At 768px and below, preserve the menu drawer toggle and existing mobile navigation.
+The landing page is the Cầu An household search; there is no overview page (`/overview` redirects to `/households`). Pages start directly with search or settings content. Pages do not repeat a visible title or eyebrow: the header bar names the pagoda and the sidebar names the section. `PageHeader` (`src/components/layout/page-header.tsx`) renders a visually hidden `h1` for assistive technology plus right-aligned page actions. Do not add a large introductory hero. Place create/import/management actions beside the relevant content. Detail pages retain the household or document identity and its useful metadata.
+
+The application sidebar is a flat deep-green column with the lotus seal, grouped navigation (Nghi lễ: Cầu An, Hương linh; Chung: Cài đặt, Thư viện) with a lighter background and a gold icon on the current item, and the signed-in account with sign-out at the bottom. The page header bar at the top shows the active pagoda (initial mark, name, "Chùa đang quản trị") and, only for accounts with more than one pagoda, the Đổi chùa switcher on the right; on mobile it also holds the menu button. It is available on all non-login screens. The sidebar has a fixed width and no collapse toggle. At 768px and below it becomes a menu drawer opened from the header, with the bottom navigation bar alongside.
 
 ## Library browsing
+
+The public library (`/thu-vien`, `/thu-vien/[documentId]`) has its own brand header (`PublicLibraryHeader`: seal, wordmark, Tài liệu link, Đăng nhập quản trị) and never shows the admin sidebar. The catalog opens with a visible title, a large search field, a single scrolling row of category chips (a compact select at 780px and below) and a grid of document cards with a category-coloured cover and the outline lotus watermark. Cover colours cycle by category position and are not stored data.
 
 The admin library opens with published books grouped in category order, a category filter with published counts, and search across title, author, and filename (including Vietnamese queries without accents). Book titles and the Xem action open the existing public reader. Both library lists keep search and category filters together in one sticky surface at the top of the shell's content scroll area. Desktop categories use horizontal wrapping chips; at 780px and below, a compact category select keeps the sticky area short. Detail-reader navigation retains its separate layout.
 

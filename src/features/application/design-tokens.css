@@ -55,6 +55,10 @@
   --surface-border-strong: #c6dbcd;
   --overlay: #193d2999;
 
+  /* Tử kim seal roles: sidebar and public header surfaces, brand marks and ceremony accents; never primary controls. */
+  --deep-green: #173b30;
+  --gold: #a07138;
+
   /* Foundation */
   --font-family-sans: Mulish, system-ui, sans-serif;
   --radius-compact: 8px;
@@ -80,7 +84,6 @@
   --dialog-footer-padding-y: var(--space-4);
   --dialog-footer-padding-x: var(--space-6);
   --control-height: 44px;
-  --search-control-height: 56px;
 }
 
 @media (max-width: 768px) {

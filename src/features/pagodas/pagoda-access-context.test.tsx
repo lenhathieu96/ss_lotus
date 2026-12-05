@@ -95,7 +95,7 @@ describe('PagodaAccessProvider', () => {
     expect(mocks.removeStoredActivePagodaId).toHaveBeenCalledWith('user-a');
   });
 
-  it('switches tenants only through the authorized list and returns to the overview', async () => {
+  it('switches tenants only through the authorized list and returns to Cầu An', async () => {
     const user = userEvent.setup();
     render(<PagodaAccessProvider userId="user-a"><PagodaSwitcher /></PagodaAccessProvider>);
 
@@ -103,7 +103,7 @@ describe('PagodaAccessProvider', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: 'Chùa đang quản trị' }), 'pagoda-b');
 
     expect(mocks.setActivePagodaId).toHaveBeenLastCalledWith('user-a', 'pagoda-b');
-    expect(mocks.replace).toHaveBeenCalledWith('/overview');
+    expect(mocks.replace).toHaveBeenCalledWith('/households');
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
   });
 
@@ -129,7 +129,7 @@ describe('PagodaAccessProvider', () => {
 
     await waitFor(() => expect(screen.getByText('Đang dùng Chùa Từ Ân')).toBeVisible());
     expect(mocks.listMyPagodas).toHaveBeenCalledTimes(2);
-    expect(mocks.replace).toHaveBeenCalledWith('/overview');
+    expect(mocks.replace).toHaveBeenCalledWith('/households');
   });
 
   it('keeps mounted children when focus revalidation has a network error', async () => {
