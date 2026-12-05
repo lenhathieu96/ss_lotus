@@ -64,6 +64,27 @@ function safeAttachmentName(value: string): string {
   return `${(normalized || "tai-lieu").slice(0, 160)}.pdf`;
 }
 
+/**
+ * S3 rejects a response-content-disposition override that is not ISO-8859-1, so a Vietnamese
+ * title cannot go in `filename="…"` directly. Send an ASCII fallback plus the RFC 5987
+ * `filename*` form (percent-encoded UTF-8) so browsers keep the real name.
+ */
+export function attachmentContentDisposition(title: string): string {
+  const name = safeAttachmentName(title);
+  const ascii = name.normalize("NFD").replace(/\p{M}+/gu, "")
+    .replace(/đ/g, "d").replace(/Đ/g, "D")
+    .replace(/[^\x20-\x7e]/g, "").replace(/["\\]/g, "")
+    .replace(/\s+/g, " ").trim();
+  const fallback = /[^.\s]/.test(ascii.replace(/\.pdf$/i, ""))
+    ? ascii
+    : "tai-lieu.pdf";
+  const encoded = encodeURIComponent(name).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
+}
+
 export function isS3NotFound(error: unknown): boolean {
   return typeof error === "object" && error !== null && "$metadata" in error &&
     (error as { $metadata?: { httpStatusCode?: number } }).$metadata
@@ -203,9 +224,7 @@ export function createLibraryStorage(getClient: () => S3Client = client) {
         Bucket: bucket(),
         Key: documentKey(documentId),
         ResponseContentType: PDF_CONTENT_TYPE,
-        ResponseContentDisposition: `attachment; filename="${
-          safeAttachmentName(title)
-        }"`,
+        ResponseContentDisposition: attachmentContentDisposition(title),
       }),
       { expiresIn: UPLOAD_TICKET_SECONDS },
     );

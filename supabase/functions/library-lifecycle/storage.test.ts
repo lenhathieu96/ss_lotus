@@ -7,6 +7,7 @@ import {
   type S3Client,
 } from "@aws-sdk/client-s3";
 import {
+  attachmentContentDisposition,
   createDownloadUrl,
   createLibraryStorage,
   createStagingUploadUrl,
@@ -44,7 +45,10 @@ Deno.test("actual Deno/AWS presigning preserves create-only PUT and avoids empty
     const download = new URL(await createDownloadUrl("doc", 'bad\r\n"/:name'));
     const disposition =
       download.searchParams.get("response-content-disposition") ?? "";
-    assert.match(disposition, /^attachment; filename="bad name.pdf"$/);
+    assert.match(
+      disposition,
+      /^attachment; filename="bad name.pdf"; filename\*=UTF-8''bad%20name\.pdf$/,
+    );
     assert.equal(s3LibraryKeys.documentKey("doc"), "documents/doc.pdf");
     assert.equal(
       isS3AccessDenied({ $metadata: { httpStatusCode: 403 } }),
@@ -169,4 +173,26 @@ Deno.test("storage copy observes existing final, verifies new copy and confirms 
     if (previous === undefined) Deno.env.delete("S3_LIBRARY_BUCKET");
     else Deno.env.set("S3_LIBRARY_BUCKET", previous);
   }
+});
+
+Deno.test("download names keep Vietnamese titles as ASCII-safe headers S3 accepts", () => {
+  const disposition = attachmentContentDisposition(
+    "Đông y Toàn Tập   Nguyễn Trung Hòa",
+  );
+  // S3 rejects any header value that is not ISO-8859-1.
+  assert.match(disposition, /^[\x20-\x7e]+$/);
+  assert.match(disposition, /filename="Dong y Toan Tap Nguyen Trung Hoa\.pdf"/);
+  assert.match(
+    disposition,
+    /filename\*=UTF-8''%C4%90%C3%B4ng%20y%20To%C3%A0n%20T%E1%BA%ADp%20Nguy%E1%BB%85n%20Trung%20H%C3%B2a\.pdf$/,
+  );
+  assert.equal(
+    attachmentContentDisposition("\u4e2d\u6587"),
+    "attachment; filename=\"tai-lieu.pdf\"; filename*=UTF-8''%E4%B8%AD%E6%96%87.pdf",
+  );
+  // Reserved characters in filename* must be percent-encoded (RFC 5987).
+  assert.match(
+    attachmentContentDisposition("it's (a) test"),
+    /filename\*=UTF-8''it%27s%20%28a%29%20test\.pdf$/,
+  );
 });
