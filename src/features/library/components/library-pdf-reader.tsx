@@ -15,6 +15,7 @@ const MAX_CANVAS_PIXELS = 16_777_216;
 const MAX_SCALE = 2.5;
 const MIN_SCALE = 0.5;
 const RANGE_CHUNK_SIZE = 1_048_576;
+const PDFJS_ASSET_BASE = '/pdfjs/';
 
 type PdfDocument = PdfThumbnailDocument & Readonly<{
   getOutline: () => Promise<PdfOutlineItem[] | null>;
@@ -176,6 +177,13 @@ export function LibraryPdfReader({ documentId, onPdfUnavailable, pdfUrl, title }
           enableXfa: false,
           isEvalSupported: false,
           rangeChunkSize: RANGE_CHUNK_SIZE,
+          // Scanned books use JBIG2/JPEG 2000 images and CJK fonts. PDF.js decodes them with
+          // these assets; without them such pages paint blank. Served from /public/pdfjs.
+          wasmUrl: PDFJS_ASSET_BASE + 'wasm/',
+          cMapUrl: PDFJS_ASSET_BASE + 'cmaps/',
+          cMapPacked: true,
+          standardFontDataUrl: PDFJS_ASSET_BASE + 'standard_fonts/',
+          iccUrl: PDFJS_ASSET_BASE + 'iccs/',
           url: pdfUrl,
         });
         loadingTask.onProgress = ({ loaded, total }) => {
