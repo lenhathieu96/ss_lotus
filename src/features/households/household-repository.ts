@@ -5,7 +5,8 @@ import { activePagodaId } from '@features/pagodas/pagoda-client';
 export type PrayerType = 'wellbeing' | 'memorial';
 export type CeremonyPeriod = 'morning' | 'afternoon' | 'evening';
 
-export interface PrayerHistory { date: string; period: CeremonyPeriod; }
+export interface MemorialOffering { relation: 'registrant' | 'father' | 'mother'; name: string; address: string; }
+export interface PrayerHistory { date: string; period: CeremonyPeriod; offering?: MemorialOffering | null; }
 export interface Member {
   id: string;
   fullName: string;

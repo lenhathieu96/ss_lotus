@@ -2,6 +2,16 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { getVietnamToday, toSolarDateString } from '@features/calendar/lunar-date-domain';
+vi.mock('./memorial-pdf-dialog', () => ({
+  MemorialPdfDialog: ({ person, offering, onClose }: { person: { fullName: string }; offering?: { name: string; address: string } | null; onClose: () => void }) => (
+    <div role="dialog" aria-label="Xem trước phiếu Cầu siêu">
+      <span>{person.fullName}</span>
+      {offering && <span>{offering.name} · {offering.address}</span>}
+      <button onClick={onClose}>Đóng phiếu</button>
+    </div>
+  ),
+}));
+
 import { MemorialHistoryList } from './memorial-history-list';
 
 function solarDateFromToday(offsetDays: number): string {
@@ -25,6 +35,17 @@ describe('MemorialHistoryList', () => {
     await user.click(dialog.getByRole('button', { name: 'Hủy lịch' }));
     await waitFor(() => expect(onCancel).toHaveBeenCalledWith(upcoming));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
+  it('opens the selected Hương linh for an existing registration', async () => {
+    const user = userEvent.setup();
+    render(<MemorialHistoryList personName="Hương Linh A" person={{ fullName: 'HƯƠNG LINH A' }} history={[{ date: solarDateFromToday(-3), offering: { relation: 'mother', name: 'Nguyễn Thị An', address: '12 Lê Lợi' } }]} onCancel={vi.fn()} />);
+    await user.click(screen.getByRole('button', { name: /In phiếu Cầu siêu/ }));
+    const preview = within(screen.getByRole('dialog', { name: 'Xem trước phiếu Cầu siêu' }));
+    expect(preview.getByText('HƯƠNG LINH A')).toBeVisible();
+    expect(preview.getByText('Nguyễn Thị An · 12 Lê Lợi')).toBeVisible();
+    await user.click(preview.getByRole('button', { name: 'Đóng phiếu' }));
+    expect(screen.queryByRole('dialog', { name: 'Xem trước phiếu Cầu siêu' })).not.toBeInTheDocument();
   });
 
   it('keeps the registration and shows the reason when cancelling fails', async () => {

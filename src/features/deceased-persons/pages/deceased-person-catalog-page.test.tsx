@@ -20,6 +20,15 @@ vi.mock('@features/prayer/prayer-repository', async (importOriginal) => ({
   ...prayer,
 }));
 
+vi.mock('@features/prayer/components/memorial-pdf-dialog', () => ({
+  MemorialPdfDialog: ({ person, onClose }: { person: DeceasedPerson; onClose: () => void }) => (
+    <div role="dialog" aria-label="Xem trước phiếu Cầu siêu">
+      <span>{person.fullName} · {person.dharmaName}</span>
+      <button onClick={onClose}>Đóng phiếu</button>
+    </div>
+  ),
+}));
+
 import { DeceasedPersonCatalogPage } from './deceased-person-catalog-page';
 
 describe('DeceasedPersonCatalogPage', () => {
@@ -144,7 +153,14 @@ describe('DeceasedPersonCatalogPage', () => {
     expect(prayerDialog.getByText('Admin')).toBeVisible();
     expect(prayerDialog.queryByRole('radio')).not.toBeInTheDocument();
     expect(prayerDialog.queryByText('Thời khóa')).not.toBeInTheDocument();
+    fireEvent.change(prayerDialog.getByLabelText('Người cúng'), { target: { value: 'mother' } });
+    fireEvent.change(prayerDialog.getByLabelText('Tên người cúng'), { target: { value: 'Nguyễn Thị An' } });
+    fireEvent.change(prayerDialog.getByLabelText('Địa chỉ (không bắt buộc)'), { target: { value: '12 Lê Lợi' } });
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận đăng ký' }));
-    await waitFor(() => expect(prayer.createMemorialRegistration).toHaveBeenCalledWith('spirit-1', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/)));
+    await waitFor(() => expect(prayer.createMemorialRegistration).toHaveBeenCalledWith('spirit-1', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), { relation: 'mother', name: 'Nguyễn Thị An', address: '12 Lê Lợi' }));
+    const preview = within(await screen.findByRole('dialog', { name: 'Xem trước phiếu Cầu siêu' }));
+    expect(preview.getByText('HƯƠNG LINH A · TÂM AN')).toBeInTheDocument();
+    await user.click(preview.getByRole('button', { name: 'Đóng phiếu' }));
+    expect(screen.queryByRole('dialog', { name: 'Xem trước phiếu Cầu siêu' })).not.toBeInTheDocument();
   });
 });

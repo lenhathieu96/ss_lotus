@@ -1,6 +1,6 @@
 import { supabase } from '@data/network/supabase/browser-client';
 import { activePagodaId } from '@features/pagodas/pagoda-client';
-import { type CeremonyPeriod, type Household, mapHousehold, type PrayerType } from '@features/households/household-repository';
+import { type CeremonyPeriod, type Household, mapHousehold, type PrayerType, type MemorialOffering } from '@features/households/household-repository';
 
 export interface PrayerRegistrationInput {
   type: PrayerType;
@@ -68,9 +68,10 @@ export async function createHouseholdWellbeingRegistration(householdId: string, 
 /** The database only accepts memorial (Cầu siêu) registrations in the evening, so the UI never asks for a period. */
 const MEMORIAL_PERIOD: CeremonyPeriod = 'evening';
 
-export async function createMemorialRegistration(deceasedPersonId: string, solarDate: string): Promise<void> {
+export async function createMemorialRegistration(deceasedPersonId: string, solarDate: string, offering?: MemorialOffering): Promise<void> {
   const { error } = await requireSupabase().rpc('create_memorial_registration', {
     p_pagoda_id: activePagodaId(), p_deceased_person_id: deceasedPersonId, p_ceremony_date: solarDate, p_period: MEMORIAL_PERIOD,
+    ...(offering ? { p_offering: offering } : {}),
   });
   if (error) throwRpcError(error);
 }
