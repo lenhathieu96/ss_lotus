@@ -4,6 +4,7 @@
 @import "pdfjs-dist/web/pdf_viewer.css";
 @import "./design-tokens.css";
 @import "./household-workspace.css";
+@import "./settings-admin.css";
 
 @theme inline {
   --font-sans: var(--font-family-sans);

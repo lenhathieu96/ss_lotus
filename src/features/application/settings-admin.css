@@ -1,0 +1,52 @@
+/* Settings administration: accounts and pagodas. Emphasis uses background, weight and pills only. */
+.feature-page.settings-page { max-width: 1040px; }
+.settings-admin { display: grid; gap: var(--field-group-gap); }
+.settings-tabs { display: flex; gap: var(--action-gap); border-bottom: 1px solid var(--border); }
+.settings-tab { padding: .6rem 1rem; border: 0; border-radius: var(--radius-compact) var(--radius-compact) 0 0; background: transparent; color: var(--muted-foreground); font: inherit; font-weight: 700; cursor: pointer; }
+.settings-tab:hover { background: var(--muted); color: var(--foreground); }
+.settings-tab[aria-selected="true"] { background: var(--accent); color: var(--accent-foreground); }
+.settings-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.settings-section { display: grid; gap: var(--field-group-gap); padding: var(--panel-padding); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-panel); }
+.settings-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--field-group-gap); }
+.settings-section-heading h2 { margin: 0; color: var(--heading-foreground); font-size: 1.1rem; }
+.settings-section-heading p { margin-top: .25rem; font-size: .85rem; }
+.settings-filter { display: inline-flex; align-items: center; gap: var(--action-gap); width: fit-content; font-weight: 600; }
+.settings-table-wrap { overflow-x: auto; }
+.settings-account-name { font-weight: 700; color: var(--heading-foreground); }
+.settings-badge { display: inline-block; margin-left: .5rem; padding: .1rem .55rem; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); font-size: .72rem; font-weight: 700; }
+.settings-badge-accent { background: var(--accent); color: var(--accent-foreground); }
+.settings-badge-danger { background: color-mix(in srgb, var(--destructive) 12%, white); color: var(--destructive); }
+.settings-actions-head { text-align: right; }
+.settings-row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--action-gap); }
+.settings-form { display: grid; gap: var(--field-group-gap); }
+.settings-check { display: flex; align-items: center; gap: var(--action-gap); font-weight: 600; }
+.settings-hint { font-size: .9rem; }
+.settings-success { color: var(--accent-foreground) !important; padding: .6rem .9rem; background: var(--accent); border-radius: var(--radius-compact); font-weight: 600; }
+.settings-skeleton { height: 12rem; border-radius: var(--radius-panel); }
+
+.password-control { position: relative; display: block; }
+.password-control .password-control-toggle { position: absolute; top: 4px; right: 4px; color: var(--muted-foreground); }
+.password-control .password-control-toggle svg { width: 18px; height: 18px; }
+.password-control [data-slot="input"] { padding-right: 48px; }
+
+.settings-field-label { font-weight: 700; }
+.settings-toggles { display: grid; gap: var(--action-gap); }
+.tag-select { display: flex; align-items: flex-start; gap: var(--action-gap); min-height: var(--control-height); padding: .35rem .35rem .35rem .5rem; background: var(--card); border: 1px solid var(--input); border-radius: var(--radius-control); }
+.tag-select-tags { display: flex; flex: 1; flex-wrap: wrap; gap: .35rem; min-width: 0; padding-block: .1rem; }
+.tag-select-empty { color: var(--muted-foreground); font-weight: 500; line-height: 2rem; }
+.tag-select-tag { display: inline-flex; align-items: center; gap: .3rem; min-height: 2rem; padding: 0 .3rem 0 .65rem; font-size: .9rem; font-weight: 600; background: var(--muted); border-radius: var(--radius-compact); }
+.tag-select-remove { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; color: var(--muted-foreground); background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+.tag-select-remove:hover:not(:disabled) { color: var(--destructive); background: var(--card); }
+.tag-select-remove svg { width: 14px; height: 14px; }
+.tag-select-toggle { flex: none; color: var(--muted-foreground); }
+.tag-select-menu { display: grid; gap: 2px; width: min(20rem, calc(100vw - 2rem)); padding: .25rem; }
+.tag-select-option { min-height: 2.25rem; padding: 0 .75rem; font-weight: 600; text-align: left; background: transparent; border: 0; border-radius: var(--radius-compact); cursor: pointer; }
+.tag-select-option:hover, .tag-select-option:focus-visible { color: var(--primary); background: var(--secondary); outline: none; }
+.form-field .settings-hint { font-weight: 500; }
+
+/* Roomier edit dialog; the title keeps clear of the close button and long usernames wrap. */
+.account-dialog { --dialog-padding: 1.75rem; gap: 1.25rem; }
+.account-dialog .account-dialog-title { padding-right: 2.5rem; overflow-wrap: anywhere; line-height: 1.4; }
+.account-dialog .settings-form { gap: 1.5rem; }
+.account-dialog .form-field { gap: .6rem; }
+.account-dialog .settings-toggles { gap: .85rem; padding-block: .25rem; }
