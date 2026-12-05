@@ -10,8 +10,8 @@
     "test": "vitest run",
     "test:scripts": "node --test scripts/*.test.mjs",
     "functions:prepare": "node scripts/library-function-release-id.mjs --write-build-info",
-    "functions:check": "npm run functions:prepare && deno check --config supabase/functions/library-lifecycle/deno.json supabase/functions/library-lifecycle/index.ts",
-    "functions:test": "npm run functions:prepare && deno test --config supabase/functions/library-lifecycle/deno.json --allow-env --allow-sys=uid,homedir supabase/functions/library-lifecycle"
+    "functions:check": "npm run functions:prepare && deno check --config supabase/functions/library-lifecycle/deno.json supabase/functions/library-lifecycle/index.ts && deno check --config supabase/functions/account-admin/deno.json supabase/functions/account-admin/index.ts",
+    "functions:test": "npm run functions:prepare && deno test --config supabase/functions/library-lifecycle/deno.json --allow-env --allow-sys=uid,homedir supabase/functions/library-lifecycle && deno test --config supabase/functions/account-admin/deno.json --allow-env --allow-sys=uid,homedir supabase/functions/account-admin"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

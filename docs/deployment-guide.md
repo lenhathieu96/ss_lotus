@@ -77,6 +77,8 @@ migrations.
 
 ## Administrator provisioning
 
+The first administrator is still provisioned by SQL; later accounts, administrators and pagodas are managed in `/settings` (see Account administration release below).
+
 Signing in verifies the configured username and password, but it does not grant
 administrator privileges on its own. Before an administrator uses the dashboard,
 an authorized database operator must add that Supabase Auth user's UUID to
@@ -96,6 +98,20 @@ restores the `public.admin_users` authorization gate and makes matching prayer
 registration retries safe for the same profile and ceremony year. The migration
 stops when duplicate wellbeing or memorial prayer profiles already exist; those
 duplicates require manual consolidation before the migration is retried.
+
+## Account administration release
+
+`20261205100000_add-settings-admin-rpcs.sql` adds `account_locks`, `pagodas.archived_at` and the admin RPCs, and changes `is_admin()`, `has_pagoda_access()`, `list_my_pagodas()` and `get_auth_bootstrap()`, which every tenant read policy depends on. Take and verify a production schema and data backup before applying it, then run `supabase test db` (including `settings-admin-security.test.sql`) against a non-production database first.
+
+Release order:
+
+1. Apply the migration (after the backup above).
+2. In the Supabase dashboard, turn off **Allow new users to sign up**. Accounts are created only by administrators through the `account-admin` Function; `supabase/config.toml` disables signup for local stacks.
+3. Set the Function secret `ACCOUNT_ADMIN_ALLOWED_ORIGINS` to the comma-separated production and preview app origins, then deploy `account-admin` with the installed Supabase CLI (`npm run functions:check` and `npm run functions:test` cover it in CI).
+4. Smoke-test with a throwaway account: create it, sign in, confirm it sees only its assigned pagodas, lock it and confirm the dashboard shows the locked screen, then confirm signing in again fails. A call with a non-admin token must return 403, and a public signup request must be rejected.
+5. Promote the frontend. An older frontend ignores `locked` and shows an empty-access screen to locked users, so no data is exposed during the window.
+
+Rollback leaves the schema in place. To stop using locks, keep `account_locks` empty; to withdraw the Function, remove it and administrators fall back to the SQL provisioning below.
 
 ## Public PDF library setup
 
