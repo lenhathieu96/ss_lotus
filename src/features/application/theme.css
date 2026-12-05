@@ -174,13 +174,21 @@ body {
 .lunar-day-month-value { color: var(--muted-foreground); font-size: .82rem; }
 .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
 
-.prayer-dialog { width: min(100%, 480px); }
-.prayer-dialog form { display: grid; gap: 1rem; }
-.period-options { display: flex; flex-wrap: wrap; gap: 1rem; padding: .75rem; border: 1px solid var(--input); border-radius: 10px; }
-.period-options [data-slot="radio-group"] { display: flex; flex-wrap: wrap; gap: 1rem; }
-.prayer-period-choice, .prayer-member-choice { display: flex; align-items: center; gap: .7rem; font-weight: 400; }
+.prayer-dialog { width: min(480px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); gap: 0; padding: 0; overflow: hidden; }
+.prayer-dialog [data-slot="dialog-header"] { padding: var(--dialog-padding); border-bottom: 1px solid var(--border); }
+.prayer-history li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.prayer-history-cancel { min-height: 28px; padding: 0 var(--space-2); color: var(--destructive); font-size: .75rem; }
+.prayer-history-error { display: block; color: var(--destructive); }
+.prayer-subject { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-4); margin: 0; padding: var(--space-4); font-size: .9rem; background: #edf4ef; border-radius: var(--radius-control); }
+.prayer-subject > div { display: contents; }
+.prayer-subject dt { color: var(--muted-foreground); font-weight: 600; }
+.prayer-subject dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-weight: 700; }
+.prayer-dialog-title { overflow-wrap: anywhere; line-height: 1.4; }
+.prayer-dialog form { display: flex; flex-direction: column; min-height: 0; }
+.prayer-dialog-body { display: grid; gap: var(--field-group-gap); padding: var(--dialog-padding); overflow-y: auto; overscroll-behavior: contain; }
+.prayer-member-choice { display: flex; align-items: center; gap: .7rem; font-weight: 400; }
 .prayer-member-choice span { display: grid; gap: .2rem; }
-.prayer-dialog [data-slot="dialog-footer"], .import-dialog [data-slot="dialog-footer"] { margin-top: .5rem; padding: 0; border: 0; background: transparent; }
+.prayer-dialog [data-slot="dialog-footer"] { flex: none; margin: 0; background: #f8faf9; }
 .household-search-panel, .group-prayer-panel { margin: var(--field-group-gap) 0; padding: var(--panel-padding); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-panel); }
 .household-search-panel form, .group-prayer-panel { display: flex; align-items: end; gap: var(--field-group-gap); }
 .household-search-panel form .form-field { flex: 1; }
@@ -229,7 +237,8 @@ body {
 .association-editor { display: grid; min-width: 150px; gap: 4px; }
 .association-editor .form-field { font-size: .75rem; }
 .association-editor [data-slot="input"] { min-height: 32px; padding: 4px; }
-.catalog-actions { min-width: 180px; }
+.catalog-actions { width: 1%; white-space: nowrap; text-align: right; }
+.catalog-actions > * + * { margin-left: var(--action-gap); }
 .catalog-actions [data-slot="button"] { min-height: 36px; padding: .5rem; font-size: .78rem; }
 
 .catalog-page-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -241,11 +250,29 @@ body {
 .catalog-search [data-slot="input"] { min-height: 56px; font-size: 1rem; }
 .catalog-table-wrap, .preview-table { margin-top: 16px; overflow: auto; }
 .catalog-table-wrap table, .preview-table table { width: 100%; }
-.catalog-table-wrap th, .catalog-table-wrap td, .preview-table th, .preview-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+.catalog-table-wrap th, .catalog-table-wrap td, .preview-table th, .preview-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+/* Let long names wrap so the table fits without horizontal scrolling; short columns stay on one line. */
+.catalog-table-wrap td:nth-child(2) { min-width: 12rem; white-space: normal; overflow-wrap: anywhere; }
+.catalog-table-wrap th, .catalog-table-wrap td { padding-inline: 10px; }
+.catalog-table-wrap td:nth-child(5) small { white-space: nowrap; }
 .catalog-table-wrap small { display: block; color: var(--catalog-muted); }
 .catalog-link { display: inline-block; margin: 12px 0; color: var(--accent-foreground); font-weight: 700; }
-.import-dialog { width: min(880px, 100%); max-height: 90vh; padding: 24px; overflow: auto; border-color: var(--catalog-border); box-shadow: 0 8px 30px color-mix(in srgb, var(--primary) 7%, transparent); }
-.import-dialog [data-slot="dialog-header"], .catalog-create-drawer [data-slot="sheet-header"] { gap: 12px; }
+.import-dialog { display: flex; flex-direction: column; width: min(720px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); gap: 0; padding: 0; overflow: hidden; border-color: var(--catalog-border); box-shadow: 0 8px 30px color-mix(in srgb, var(--primary) 7%, transparent); }
+.import-dialog [data-slot="dialog-header"] { flex: none; flex-direction: row; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--dialog-padding); border-bottom: 1px solid var(--border); }
+.import-dialog [data-slot="dialog-footer"] { flex: none; margin: 0; background: #f8faf9; }
+.catalog-create-drawer [data-slot="sheet-header"] { gap: 12px; }
+.import-body { display: grid; flex: 1 1 auto; align-content: start; gap: var(--field-group-gap); min-height: 0; padding: var(--dialog-padding); overflow-y: auto; overscroll-behavior: contain; }
+.import-guide { display: grid; gap: var(--space-2); padding: var(--space-4); font-size: .9rem; line-height: 1.55; background: #edf4ef; border-radius: var(--radius-control); }
+.import-guide p { margin: 0; }
+.import-guide-label { margin-top: var(--space-1) !important; color: var(--field-foreground); font-size: .8rem; font-weight: 800; }
+.import-columns { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.import-columns code, .import-guide code { padding: .1rem .4rem; font-size: .8rem; background: var(--card); border-radius: 6px; }
+.import-file-picker { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-height); padding: var(--space-2); cursor: pointer; background: var(--card); border: 1px dashed var(--input); border-radius: var(--radius-control); }
+.import-file-picker:hover { border-color: var(--primary); }
+.import-file-picker:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.import-file-button { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; min-height: 36px; padding: 0 var(--space-4); color: var(--primary); font-size: .9rem; font-weight: 800; background: var(--secondary); border-radius: var(--radius-compact); }
+.import-file-button svg { width: 16px; height: 16px; }
+.import-file-name { min-width: 0; overflow: hidden; color: var(--muted-foreground); font-size: .9rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .file-input { display: grid; gap: 8px; margin: 16px 0; font-weight: 700; }
 .import-summary { font-weight: 700; }
 .row-error { margin: 0 0 6px; color: var(--destructive); }
@@ -420,7 +447,7 @@ body {
   .household-search-panel form, .group-prayer-panel { align-items: stretch; flex-direction: column; }
   .household-search-result { grid-template-columns: 1fr; }
   .detail-person-list > li { align-items: flex-start; flex-direction: column; }
-  .catalog-table-wrap table { min-width: 850px; }
+  .catalog-table-wrap table { min-width: 620px; }
   .catalog-page-actions { width: 100%; }
   .catalog-page-actions [data-slot="button"] { flex: 1; }
   .catalog-list-heading { display: grid; align-items: stretch; }

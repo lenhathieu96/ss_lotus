@@ -36,6 +36,8 @@ function throwRpcError(error: { message: string; details?: string | null }): nev
   };
   if (category && messages[category]) throw new Error(messages[category]);
   if (error.message.includes('slot is full')) throw new Error('Thời khóa đã đủ số lượng đăng ký.');
+  if (error.message.includes('Past ceremonies cannot be cancelled')) throw new Error('Chỉ hủy được lịch từ hôm nay trở đi.');
+  if (error.message.includes('Registration not found')) throw new Error('Không tìm thấy lịch Cầu siêu để hủy; có thể lịch đã được hủy.');
   throw new Error(error.message);
 }
 
@@ -63,9 +65,20 @@ export async function createHouseholdWellbeingRegistration(householdId: string, 
   if (error) throwRpcError(error);
 }
 
-export async function createMemorialRegistration(deceasedPersonId: string, solarDate: string, period: CeremonyPeriod): Promise<void> {
+/** The database only accepts memorial (Cầu siêu) registrations in the evening, so the UI never asks for a period. */
+const MEMORIAL_PERIOD: CeremonyPeriod = 'evening';
+
+export async function createMemorialRegistration(deceasedPersonId: string, solarDate: string): Promise<void> {
   const { error } = await requireSupabase().rpc('create_memorial_registration', {
-    p_pagoda_id: activePagodaId(), p_deceased_person_id: deceasedPersonId, p_ceremony_date: solarDate, p_period: period,
+    p_pagoda_id: activePagodaId(), p_deceased_person_id: deceasedPersonId, p_ceremony_date: solarDate, p_period: MEMORIAL_PERIOD,
+  });
+  if (error) throwRpcError(error);
+}
+
+/** Cancels the active Cầu siêu registration of a Hương linh on a ceremony date (today or later). */
+export async function cancelMemorialRegistration(deceasedPersonId: string, solarDate: string): Promise<void> {
+  const { error } = await requireSupabase().rpc('cancel_memorial_registration', {
+    p_pagoda_id: activePagodaId(), p_deceased_person_id: deceasedPersonId, p_ceremony_date: solarDate,
   });
   if (error) throwRpcError(error);
 }

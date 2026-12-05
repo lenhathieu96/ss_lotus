@@ -5,7 +5,7 @@ describe('Vietnamese lunar dates', () => {
   it('formats a yearless death date without inventing a lunar year', () => {
     expect(isValidLunarDayMonth({ day: 30, month: 12, isLeap: true })).toBe(true);
     expect(isValidLunarDayMonth({ day: 31, month: 12, isLeap: false })).toBe(false);
-    expect(formatLunarDayMonth({ day: 1, month: 2, isLeap: true })).toBe('01/02 ÂL (nhuận)');
+    expect(formatLunarDayMonth({ day: 1, month: 2, isLeap: true })).toBe('01/02 (nhuận)');
   });
 
   it('converts the 2026 lunar new year using Vietnam time', () => {

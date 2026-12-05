@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DeceasedPerson } from '../deceased-person-repository';
 
@@ -124,15 +125,26 @@ describe('DeceasedPersonCatalogPage', () => {
     people.push({ id: 'spirit-1', code: 'HL-01', fullName: 'HƯƠNG LINH A', dharmaName: 'TÂM AN', dateOfDeath: { day: 1, month: 2, isLeap: true }, createdBy: 'ADMIN', householdReference: '', familyReference: '', prayerHistory: [] });
     render(<DeceasedPersonCatalogPage />);
     await screen.findByText('Hương Linh A');
-    expect(screen.getByText('01/02 ÂL (nhuận)')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Liên kết hộ' }));
+    expect(screen.getByText('01/02 (nhuận)')).toBeInTheDocument();
+    const user = userEvent.setup();
+    const menuTrigger = screen.getByRole('button', { name: /Thao tác cho/ });
+    menuTrigger.focus();
+    await user.keyboard('{Enter}');
+    await user.click(await screen.findByRole('menuitem', { name: 'Liên kết hộ' }));
     fireEvent.change(screen.getByLabelText('Mã hộ'), { target: { value: '12' } });
     fireEvent.change(screen.getByLabelText('Mã gia đình'), { target: { value: '7' } });
     fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
     await waitFor(() => expect(repository.updateDeceasedPersonAssociation).toHaveBeenCalledWith(expect.objectContaining({ id: 'spirit-1', householdReference: '12', familyReference: '7' })));
-    fireEvent.click(screen.getByRole('button', { name: 'Đăng ký Cầu siêu' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Tối' }));
+    screen.getByRole('button', { name: /Thao tác cho/ }).focus();
+    await user.keyboard('{Enter}');
+    await user.click(await screen.findByRole('menuitem', { name: 'Đăng ký Cầu siêu' }));
+    const prayerDialog = within(await screen.findByRole('dialog', { name: /Đăng ký Cầu siêu/ }));
+    expect(prayerDialog.getByText('HL-01')).toBeVisible();
+    expect(prayerDialog.getByText('Tâm An')).toBeVisible();
+    expect(prayerDialog.getByText('Admin')).toBeVisible();
+    expect(prayerDialog.queryByRole('radio')).not.toBeInTheDocument();
+    expect(prayerDialog.queryByText('Thời khóa')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận đăng ký' }));
-    await waitFor(() => expect(prayer.createMemorialRegistration).toHaveBeenCalledWith('spirit-1', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), 'evening'));
+    await waitFor(() => expect(prayer.createMemorialRegistration).toHaveBeenCalledWith('spirit-1', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/)));
   });
 });
