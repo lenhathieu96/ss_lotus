@@ -24,8 +24,9 @@ describe('LibraryDetailPage', () => {
     getLibraryDocument.mockResolvedValue({ id: '123e4567-e89b-42d3-a456-426614174000', categoryId: 'sut-hoc', categoryName: 'Sử học', title: 'Đại Việt sử ký', author: 'Ngô Sĩ Liên', publishedAt: '2026-09-27T00:00:00Z' });
     render(<LibraryDetailPage documentId="123e4567-e89b-42d3-a456-426614174000" />);
     expect(await screen.findByText('Reader: Đại Việt sử ký (https://example.test/public.pdf)')).toBeVisible();
-    expect(screen.getByRole('navigation', { name: 'Duyệt theo đầu mục' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Sử học' })).toHaveAttribute('href', '/thu-vien?category=sut-hoc');
+    expect(screen.queryByText('Đầu mục')).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Duyệt theo đầu mục' })).not.toBeInTheDocument();
+    expect(screen.getByText('Sử học')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Tải PDF' })).toBeEnabled();
     expect(getLibraryDownloadUrl).not.toHaveBeenCalled();
   });
