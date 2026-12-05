@@ -26,6 +26,8 @@ export type LifecycleRequest = {
   expectedSize: number;
 };
 const limit = 16 * 1024;
+/** Largest PDF accepted for upload; the database ticket check and the browser limit must match. */
+const maxPdfBytes = 200 * 1024 * 1024;
 
 function invalid(message = "Invalid request body."): never {
   throw new RequestError(message, 400);
@@ -120,8 +122,8 @@ export async function readRequest(request: Request): Promise<LifecycleRequest> {
     if (
       typeof object.expectedSize !== "number" ||
       !Number.isSafeInteger(object.expectedSize) || object.expectedSize < 1 ||
-      object.expectedSize > 100 * 1024 * 1024
-    ) invalid("PDF size must be between 1 byte and 100 MB.");
+      object.expectedSize > maxPdfBytes
+    ) invalid("PDF size must be between 1 byte and 200 MB.");
     result.expectedSize = object.expectedSize as number;
   } else if (action !== "cleanup-uploads") {
     result.documentId = uuid(

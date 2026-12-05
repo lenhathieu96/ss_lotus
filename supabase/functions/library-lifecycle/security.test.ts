@@ -149,7 +149,7 @@ Deno.test("malformed, invalid fields, excessive size and actor spoofing never ca
       null,
       { action: "unknown" },
       { ...payload("complete-upload"), documentId: "bad" },
-      { ...payload("prepare-upload"), expectedSize: 100 * 1024 * 1024 + 1 },
+      { ...payload("prepare-upload"), expectedSize: 200 * 1024 * 1024 + 1 },
       { ...payload("prepare-upload"), title: "x".repeat(501) },
       { ...payload("prepare-upload"), author: {} },
       { ...payload("complete-upload"), actorId: id },

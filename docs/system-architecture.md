@@ -57,7 +57,7 @@ Hương linh death dates use a separate yearless `LunarDayMonth` contract: `day`
 
 ## PDF library storage boundary
 
-PDF bytes live in S3 (`ap-southeast-1`). Public immutable objects use `documents/{uuid}.pdf`; private one-shot uploads use `pending/{uuid}.pdf`. The browser receives only a 15-minute signed, create-only `PUT` URL and uses XHR for progress. It has no AWS credentials, storage-management capability, TUS client, or persisted resume data. PDFs are capped at 100 MB and a failed upload is settled server-side before a new attempt begins.
+PDF bytes live in S3 (`ap-southeast-1`). Public immutable objects use `documents/{uuid}.pdf`; private one-shot uploads use `pending/{uuid}.pdf`. The browser receives only a 15-minute signed, create-only `PUT` URL and uses XHR for progress. It has no AWS credentials, storage-management capability, TUS client, or persisted resume data. PDFs are capped at 200 MB and a failed upload is settled server-side before a new attempt begins.
 
 The library-lifecycle Supabase Function validates a user bearer token and admin_users membership before any lifecycle mutation, then calls S3 and service-role-only RPCs. Completion holds a database lease while it verifies size, content type and PDF signature, copies to the public key, verifies the copy, removes staging and publishes metadata. Cancellation, cleanup, deletion and reconciliation retain their existing state transitions. The existing database maintenance lock remains enforced. Public signed-download lookup checks published metadata and returns a short-lived attachment URL as JSON; the browser navigates directly to S3. No PDF bytes pass through Next or the Function.
 

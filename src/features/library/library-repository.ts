@@ -3,7 +3,8 @@ import { supabase, supabaseConfigurationError } from '@data/network/supabase/bro
 import { isAuthenticationFailure } from '@lib/supabase/auth-errors';
 
 export const LIBRARY_PAGE_SIZE = 24;
-export const LIBRARY_MAX_PDF_BYTES = 100 * 1024 * 1024;
+export const LIBRARY_MAX_PDF_MB = 200;
+export const LIBRARY_MAX_PDF_BYTES = LIBRARY_MAX_PDF_MB * 1024 * 1024;
 
 export type LibraryCategory = Readonly<{ id: string; name: string; position: number }>;
 export type LibraryDocument = Readonly<{
@@ -63,7 +64,7 @@ export function validatePdfMetadata(input: { title: string; author: string; cate
   if (!input.title.trim()) return 'Vui lòng nhập tên tài liệu.';
   if (!input.file.name.toLocaleLowerCase('vi-VN').endsWith('.pdf')) return 'Chỉ nhận tệp PDF.';
   if (input.file.type && input.file.type !== 'application/pdf') return 'Định dạng tệp không phải PDF.';
-  if (input.file.size < 1 || input.file.size > LIBRARY_MAX_PDF_BYTES) return 'PDF phải có dung lượng tối đa 100 MB.';
+  if (input.file.size < 1 || input.file.size > LIBRARY_MAX_PDF_BYTES) return `PDF phải có dung lượng tối đa ${LIBRARY_MAX_PDF_MB} MB.`;
   return null;
 }
 

@@ -84,12 +84,12 @@ describe('library document helpers', () => {
     expect(safeDownloadFileName('Sách: Đạo Phật?')).toBe('Sách Đạo Phật.pdf');
   });
 
-  it('validates PDF metadata, PDF signatures, and the 100 MB limit', async () => {
+  it('validates PDF metadata, PDF signatures, and the 200 MB limit', async () => {
     const file = pdf();
     expect(validatePdfMetadata({ title: 'Sách', author: '', categoryId: 'c1', file })).toBeNull();
     expect(validatePdfMetadata({ title: ' ', author: '', categoryId: 'c1', file })).toContain('tên tài liệu');
     const oversized = new File([new Uint8Array(LIBRARY_MAX_PDF_BYTES + 1)], 'large.pdf', { type: 'application/pdf' });
-    expect(validatePdfMetadata({ title: 'Sách', author: '', categoryId: 'c1', file: oversized })).toContain('100 MB');
+    expect(validatePdfMetadata({ title: 'Sách', author: '', categoryId: 'c1', file: oversized })).toContain('200 MB');
     expect(await hasPdfSignature(file)).toBe(true);
   });
 
