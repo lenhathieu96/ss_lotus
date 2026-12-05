@@ -127,7 +127,7 @@ describe('DeceasedPersonCatalogPage', () => {
     await screen.findByText('Hương Linh A');
     expect(screen.getByText('01/02 (nhuận)')).toBeInTheDocument();
     const user = userEvent.setup();
-    const menuTrigger = screen.getByRole('button', { name: /Thêm thao tác cho/ });
+    const menuTrigger = screen.getByRole('button', { name: /Thao tác cho/ });
     menuTrigger.focus();
     await user.keyboard('{Enter}');
     await user.click(await screen.findByRole('menuitem', { name: 'Liên kết hộ' }));
@@ -135,7 +135,9 @@ describe('DeceasedPersonCatalogPage', () => {
     fireEvent.change(screen.getByLabelText('Mã gia đình'), { target: { value: '7' } });
     fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
     await waitFor(() => expect(repository.updateDeceasedPersonAssociation).toHaveBeenCalledWith(expect.objectContaining({ id: 'spirit-1', householdReference: '12', familyReference: '7' })));
-    fireEvent.click(screen.getByRole('button', { name: 'Đăng ký Cầu siêu' }));
+    screen.getByRole('button', { name: /Thao tác cho/ }).focus();
+    await user.keyboard('{Enter}');
+    await user.click(await screen.findByRole('menuitem', { name: 'Đăng ký Cầu siêu' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Tối' }));
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận đăng ký' }));
     await waitFor(() => expect(prayer.createMemorialRegistration).toHaveBeenCalledWith('spirit-1', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), 'evening'));
