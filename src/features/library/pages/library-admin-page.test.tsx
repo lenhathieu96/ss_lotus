@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { LibraryAdminPage } from './library-admin-page';
@@ -60,47 +60,44 @@ describe('LibraryAdminPage', () => {
     expect(screen.getByRole('link', { name: title })).toBeInTheDocument();
   });
 
-  it('preserves search while opening management tasks separately', async () => {
+  it('shows the management tools on the page and keeps the search while a tool dialog is open', async () => {
     const user = userEvent.setup();
     render(<LibraryAdminPage />);
     await screen.findByRole('link', { name: 'Xem' });
-    expect(screen.queryByRole('button', { name: /Import nhiều PDF/ })).not.toBeInTheDocument();
+    const tools = within(screen.getByRole('toolbar', { name: 'Công cụ quản lý thư viện' }));
+    for (const name of [/Thêm tài liệu/, /Import nhiều PDF/, /Quản lý đầu mục/, /Lượt tải cần xử lý/]) {
+      expect(tools.getByRole('button', { name })).toBeVisible();
+    }
+    expect(screen.queryByRole('button', { name: /^Quản lý thư viện/ })).not.toBeInTheDocument();
     await user.type(screen.getByRole('searchbox', { name: 'Tìm trong thư viện' }), 'tai lieu cong khai');
     expect(screen.getByRole('link', { name: 'Tài liệu công khai' })).toBeInTheDocument();
     await user.clear(screen.getByRole('searchbox'));
     await user.type(screen.getByRole('searchbox'), 'khong ton tai');
     expect(screen.getByText('Không tìm thấy tài liệu')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Quản lý thư viện/ }));
-    expect(screen.getByRole('dialog', { name: 'Quản lý thư viện' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Kiểm tra và dàn xếp' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Lượt tải cần xử lý/ }));
+    await user.click(tools.getByRole('button', { name: /Lượt tải cần xử lý/ }));
+    expect(screen.getByRole('dialog', { name: 'Lượt tải cần xử lý' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Kiểm tra và dàn xếp' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Đóng' }));
     expect(screen.getByRole('searchbox')).toHaveValue('khong ton tai');
     expect(screen.getByText('Không tìm thấy tài liệu')).toBeVisible();
   });
 
-  it('opens categories without leaving the catalog and returns to the tool chooser', async () => {
+  it('opens the category manager straight from the page', async () => {
     const user = userEvent.setup();
     render(<LibraryAdminPage />);
     await screen.findByRole('link', { name: 'Xem' });
-    await user.click(screen.getByRole('button', { name: /Quản lý thư viện/ }));
     await user.click(screen.getByRole('button', { name: /Quản lý đầu mục/ }));
     expect(screen.getByRole('dialog', { name: 'Quản lý đầu mục' })).toBeVisible();
     await user.type(screen.getByRole('textbox', { name: 'Thêm đầu mục' }), 'Phật học');
     await user.click(screen.getByRole('button', { name: /^Thêm$/ }));
     expect(repository.createLibraryCategory).toHaveBeenCalledWith('Phật học');
-    await user.click(screen.getByRole('button', { name: 'Quay lại quản lý thư viện' }));
-    expect(screen.getByRole('dialog', { name: 'Quản lý thư viện' })).toBeVisible();
   });
 
-  it('replaces the chooser with the batch upload dialog', async () => {
+  it('opens the batch upload dialog straight from the page', async () => {
     const user = userEvent.setup();
     render(<LibraryAdminPage />);
     await screen.findByRole('link', { name: 'Xem' });
-    await user.click(screen.getByRole('button', { name: /Quản lý thư viện/ }));
     await user.click(screen.getByRole('button', { name: /Import nhiều PDF/ }));
     expect(screen.getByRole('dialog', { name: 'Import nhiều tài liệu PDF' })).toBeVisible();
-    expect(screen.queryByRole('dialog', { name: 'Quản lý thư viện' })).not.toBeInTheDocument();
   });
 });
