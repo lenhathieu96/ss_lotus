@@ -46,6 +46,13 @@ describe('prayer repository', () => {
     });
   });
 
+  it('passes the offering details with the memorial registration', async () => {
+    rpc.mockResolvedValue({ error: null });
+    const offering = { relation: 'father' as const, name: 'Nguyễn Văn An', address: '12 Lê Lợi' };
+    await createMemorialRegistration('deceased-1', '2026-02-17', offering);
+    expect(rpc).toHaveBeenCalledWith('create_memorial_registration', expect.objectContaining({ p_offering: offering }));
+  });
+
   it('cancels a memorial registration by person and date and explains the known failures', async () => {
     rpc.mockResolvedValueOnce({ error: null });
     await cancelMemorialRegistration('deceased-1', '2026-02-17');

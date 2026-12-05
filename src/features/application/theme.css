@@ -661,3 +661,10 @@ body {
 .library-admin-actions { display: flex; flex-wrap: wrap; gap: var(--action-gap); }
 .library-admin-actions [data-slot="button"] { gap: var(--space-2); }
 .library-admin-panel > .library-management-hint { margin: 0 !important; }
+
+.memorial-pdf-dialog { width: min(760px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); gap: 0; padding: 0; overflow: hidden; }
+.memorial-pdf-dialog [data-slot="dialog-header"] { padding: var(--dialog-padding); border-bottom: 1px solid var(--border); }
+.memorial-pdf-dialog [data-slot="dialog-footer"] { margin: 0; }
+.memorial-pdf-body { min-height: 0; padding: var(--dialog-padding); overflow: auto; }
+.memorial-pdf-body iframe { display: block; width: 100%; height: min(60dvh, 650px); border: 1px solid var(--border); }
+.memorial-pdf-summary { margin-top: .75rem; }

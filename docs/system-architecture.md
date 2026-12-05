@@ -6,7 +6,7 @@
 - A Hương linh can exist without a household or family. Its household/family references are an optional pair and can be linked, changed, or cleared later through the audited association RPC.
 - The primary Hương linh catalog is `/huong-linh`. A linked Hương linh also appears under its family in `/households/[householdId]`.
 - Cầu An is one current household-owned booking per lunar season. A booking snapshots every living member in the canonical household, while family addresses remain presentation context rather than registration boundaries. Replacing a slot creates a new immutable booking revision; it never mutates an earlier snapshot.
-- Cầu siêu is a registration for one Hương linh and does not require a household, family, or representative living member.
+- Cầu siêu is a registration for one Hương linh and does not require a household, family, or representative living member. After registration, the browser generates an A4 memorial PDF for preview and printing. The same preview is available from registration history and uses the current Hương linh details, including their lunar death date, together with the offering person and address saved on that registration. Existing registrations may lack offering details. The frame is based on the supplied photograph.
 
 ## Registration and database boundary
 
