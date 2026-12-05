@@ -183,11 +183,6 @@ body {
 .prayer-dialog-title { overflow-wrap: anywhere; line-height: 1.4; }
 .prayer-dialog form { display: flex; flex-direction: column; min-height: 0; }
 .prayer-dialog-body { display: grid; gap: var(--field-group-gap); padding: var(--dialog-padding); overflow-y: auto; overscroll-behavior: contain; }
-.period-options { display: grid; gap: var(--field-label-gap); min-width: 0; margin: 0; padding: 0; border: 0; }
-.period-options legend { margin-bottom: var(--field-label-gap); padding: 0; color: var(--field-foreground); font-weight: 700; }
-.period-options [data-slot="radio-group"] { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
-.prayer-period-choice { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-height); padding: 0 var(--space-3); font-weight: 700; cursor: pointer; background: var(--card); border: 1px solid var(--input); border-radius: var(--radius-control); }
-.prayer-period-choice:has([data-state="checked"]) { color: var(--primary); background: var(--secondary); border-color: var(--primary); }
 .prayer-member-choice { display: flex; align-items: center; gap: .7rem; font-weight: 400; }
 .prayer-member-choice span { display: grid; gap: .2rem; }
 .prayer-dialog [data-slot="dialog-footer"] { flex: none; margin: 0; background: #f8faf9; }

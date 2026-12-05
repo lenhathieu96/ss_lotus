@@ -63,9 +63,12 @@ export async function createHouseholdWellbeingRegistration(householdId: string, 
   if (error) throwRpcError(error);
 }
 
-export async function createMemorialRegistration(deceasedPersonId: string, solarDate: string, period: CeremonyPeriod): Promise<void> {
+/** The database only accepts memorial (Cầu siêu) registrations in the evening, so the UI never asks for a period. */
+const MEMORIAL_PERIOD: CeremonyPeriod = 'evening';
+
+export async function createMemorialRegistration(deceasedPersonId: string, solarDate: string): Promise<void> {
   const { error } = await requireSupabase().rpc('create_memorial_registration', {
-    p_pagoda_id: activePagodaId(), p_deceased_person_id: deceasedPersonId, p_ceremony_date: solarDate, p_period: period,
+    p_pagoda_id: activePagodaId(), p_deceased_person_id: deceasedPersonId, p_ceremony_date: solarDate, p_period: MEMORIAL_PERIOD,
   });
   if (error) throwRpcError(error);
 }

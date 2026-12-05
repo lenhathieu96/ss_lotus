@@ -37,7 +37,7 @@ describe('prayer repository', () => {
     await expect(createHouseholdWellbeingRegistration('household-1', ['member-1'], '2026-02-17', 'morning')).rejects.toThrow('đủ số lượng');
 
     rpc.mockResolvedValueOnce({ error: null });
-    await createMemorialRegistration('deceased-1', '2026-02-17', 'evening');
+    await createMemorialRegistration('deceased-1', '2026-02-17');
     expect(rpc).toHaveBeenLastCalledWith('create_memorial_registration', {
       p_pagoda_id: 'pagoda-1',
       p_deceased_person_id: 'deceased-1',

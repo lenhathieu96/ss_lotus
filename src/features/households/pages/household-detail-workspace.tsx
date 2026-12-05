@@ -18,9 +18,9 @@ import { HouseholdSelectionBar } from '../components/household-selection-bar';
 import { WellbeingBookingDialog } from '../components/wellbeing-booking-dialog';
 import { createDraftHousehold, getHouseholdWorkspace, householdReducer, type Household, membersFromDrafts, saveHouseholdWorkspace } from '../household-repository';
 
-function PrayerHistory({ history }: { history: Array<{ date: string; period: 'morning' | 'afternoon' | 'evening' }> }) {
+function PrayerHistory({ history }: { history: Array<{ date: string }> }) {
   if (!history.length) return <small className="prayer-history-empty">Chưa có đăng ký</small>;
-  return <ul className="prayer-history">{history.map((entry, index) => <li key={`${entry.date}-${index}`}>{formatSolarAsLunar(entry.date)} · {({ morning: 'Sáng', afternoon: 'Chiều', evening: 'Tối' })[entry.period]}</li>)}</ul>;
+  return <ul className="prayer-history">{history.map((entry, index) => <li key={`${entry.date}-${index}`}>{formatSolarAsLunar(entry.date)}</li>)}</ul>;
 }
 
 export function HouseholdDetailWorkspace({ householdId }: { householdId: string }) {
@@ -131,6 +131,6 @@ export function HouseholdDetailWorkspace({ householdId }: { householdId: string 
     <HouseholdSelectionBar selectedCount={selectedIds.length} saving={saving} canSplit={selectedIds.length === 1 && household.families.some((family) => family.members.length > 1 && family.members.some((member) => member.id === selectedIds[0]))} onOperation={setOperation} onClearSelection={() => setSelectedIds([])} />
     {operation && <FamilyOperationDialog operation={operation} families={household.families} selectedIds={selectedIds} targetFamilyId={operation === 'add-member' ? memberFamilyId : undefined} saving={saving} onClose={() => setOperation(null)} onSubmit={applyOperation} />}
     {showBooking && <WellbeingBookingDialog booking={household.wellbeingBooking} onClose={() => setShowBooking(false)} onSubmit={book} />}
-    {selectedMemorial && <PrayerRegistrationDialog title={`Cầu siêu · ${selectedMemorial.fullName}`} person={selectedMemorial} onClose={() => setMemorialId(null)} onSubmit={async (date, period) => { await createMemorialRegistration(selectedMemorial.id, date, period); await reload(); }} />}
+    {selectedMemorial && <PrayerRegistrationDialog title={`Cầu siêu · ${selectedMemorial.fullName}`} person={selectedMemorial} onClose={() => setMemorialId(null)} onSubmit={async (date) => { await createMemorialRegistration(selectedMemorial.id, date); await reload(); }} />}
   </section>;
 }

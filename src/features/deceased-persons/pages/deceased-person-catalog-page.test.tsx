@@ -142,8 +142,9 @@ describe('DeceasedPersonCatalogPage', () => {
     expect(prayerDialog.getByText('HL-01')).toBeVisible();
     expect(prayerDialog.getByText('Tâm An')).toBeVisible();
     expect(prayerDialog.getByText('Admin')).toBeVisible();
-    fireEvent.click(screen.getByRole('radio', { name: 'Tối' }));
+    expect(prayerDialog.queryByRole('radio')).not.toBeInTheDocument();
+    expect(prayerDialog.queryByText('Thời khóa')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận đăng ký' }));
-    await waitFor(() => expect(prayer.createMemorialRegistration).toHaveBeenCalledWith('spirit-1', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), 'evening'));
+    await waitFor(() => expect(prayer.createMemorialRegistration).toHaveBeenCalledWith('spirit-1', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/)));
   });
 });
