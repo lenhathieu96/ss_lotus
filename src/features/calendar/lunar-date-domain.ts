@@ -63,7 +63,7 @@ export function isValidLunarDayMonth(value: LunarDayMonth): boolean {
 }
 
 export function formatLunarDayMonth(value: LunarDayMonth): string {
-  return `${String(value.day).padStart(2, '0')}/${String(value.month).padStart(2, '0')} ÂL${value.isLeap ? ' (nhuận)' : ''}`;
+  return `${String(value.day).padStart(2, '0')}/${String(value.month).padStart(2, '0')}${value.isLeap ? ' (nhuận)' : ''}`;
 }
 
 /**

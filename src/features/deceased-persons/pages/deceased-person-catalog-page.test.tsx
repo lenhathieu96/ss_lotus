@@ -124,7 +124,7 @@ describe('DeceasedPersonCatalogPage', () => {
     people.push({ id: 'spirit-1', code: 'HL-01', fullName: 'HƯƠNG LINH A', dharmaName: 'TÂM AN', dateOfDeath: { day: 1, month: 2, isLeap: true }, createdBy: 'ADMIN', householdReference: '', familyReference: '', prayerHistory: [] });
     render(<DeceasedPersonCatalogPage />);
     await screen.findByText('Hương Linh A');
-    expect(screen.getByText('01/02 ÂL (nhuận)')).toBeInTheDocument();
+    expect(screen.getByText('01/02 (nhuận)')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Liên kết hộ' }));
     fireEvent.change(screen.getByLabelText('Mã hộ'), { target: { value: '12' } });
     fireEvent.change(screen.getByLabelText('Mã gia đình'), { target: { value: '7' } });
